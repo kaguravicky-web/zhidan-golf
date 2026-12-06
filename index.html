@@ -29,6 +29,9 @@ button:disabled{cursor:default;opacity:.55}
 h1{font-size:clamp(30px,5vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
 .rules{margin:6px 0 0;font-size:14px;opacity:.92;max-width:62ch}
 .right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.tr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.top .newb{background:#fff;border-color:#fff;color:var(--green);font-size:17px;min-height:44px;padding:0 18px}
+.top .newp{margin:14px 0 0}
 .langs{display:flex;gap:4px}
 .langs button{min-height:36px;min-width:44px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-size:14px}
 .langs button.on{background:#fff;color:var(--green)}
@@ -121,8 +124,9 @@ tr.cur{background:var(--green2)}
 <header class="top"><div class="wrap">
   <div class="hd">
     <div><h1 data-t="title">Jidam round card</h1><p class="rules" data-t="rules"></p></div>
-    <div class="right"><div class="langs" id="langs"></div><div class="sc" id="sc"></div><div class="st" id="st"></div></div>
+    <div class="right"><div class="tr"><button class="btn newb" data-act="new" data-t="newRound"></button><div class="langs" id="langs"></div></div><div class="sc" id="sc"></div><div class="st" id="st"></div></div>
   </div>
+  <div id="newp"></div>
   <div class="meta">
     <label><span data-t="date"></span><input id="fDate" type="date"></label>
     <label><span data-t="course"></span><input id="fCourse" list="courses" autocomplete="off"></label>
@@ -137,8 +141,7 @@ tr.cur{background:var(--green2)}
   <section class="card pane" id="stats"></section>
 </main>
 <section class="hist wrap">
-  <div class="hh"><h2 data-t="rounds"></h2><span class="seg"><a class="lnk" id="paper" hidden href="print.html" data-t="paper" style="display:inline-flex;align-items:center"></a><button class="btn go" data-act="new" data-t="newRound"></button></span></div>
-  <div id="newp"></div>
+  <div class="hh"><h2 data-t="rounds"></h2><a class="lnk" id="paper" hidden href="print.html" data-t="paper" style="display:inline-flex;align-items:center"></a></div>
   <div class="scroll"><table class="stack" id="hist"></table></div>
 </section>
 <script>
