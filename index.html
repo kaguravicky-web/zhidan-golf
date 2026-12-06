@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d5c38">
+<title>Jidam Round Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a parent records a junior's round hole by hole, quickly, between shots
+   IDEA the club's paper scorecard: ruled hole rows, circles round birdies, squares round bogeys
+   PICTURE the live scorecard ribbon (Out / In) marked like a real card, big holes in flag red
+   COLOUR fairway green band, white card, flag red for double bogey or worse, bunker sand for the par marker
+   TYPE Barlow Condensed for numbers + Barlow and system CJK for text
+   LAYOUT laptop: green band (title, score, round details, ribbon), then entry | stats, then history; phone: title, ribbon, entry, stats, history */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f0,#0d1611);--card:light-dark(#fff,#15231b);--ink:light-dark(#12241a,#e5eee7);--mute:light-dark(#5a6b60,#9db1a3);--line:light-dark(#d6ddd5,#2a3c31);--green:light-dark(#1d5c38,#2c7a4c);--green2:light-dark(#e2eee4,#1b3326);--sand:light-dark(#e6d29a,#7a6a3c);--flag:light-dark(#cf3a22,#ff6a4f);--bird:light-dark(#1d5c38,#5fd093)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"PingFang SC","Hiragino Sans GB","Apple SD Gothic Neo","Malgun Gothic","Noto Sans SC","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+button:disabled{cursor:default;opacity:.55}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--green);color:#fff;padding:20px max(4vw,16px) 22px}
+.hd{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.rules{margin:6px 0 0;font-size:14px;opacity:.92;max-width:62ch}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.langs{display:flex;gap:4px}
+.langs button{min-height:36px;min-width:44px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-size:14px}
+.langs button.on{background:#fff;color:var(--green)}
+.sc{display:flex;align-items:baseline;gap:10px;font-family:"Barlow Condensed",sans-serif}
+.sc b{font-size:clamp(52px,9vw,76px);line-height:.9}
+.sc span{font-size:26px;font-weight:700}
+.st{font-size:13px;opacity:.9;margin-top:6px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 14px}
+.meta label{display:grid;gap:4px;font-size:13px}
+.meta input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:0;border-radius:8px;background:#fff;color:#12241a;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.top .seg button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff}
+.top .seg button.on{background:#fff;color:var(--green);font-weight:600}
+.card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px}
+.rib{padding:12px 12px 8px;overflow-x:auto}
+.blk{display:grid;grid-template-columns:4.4em repeat(9,minmax(30px,1fr)) 3em;min-width:330px}
+.blk+.blk{margin-top:12px}
+.blk>div{padding:3px 0;text-align:center;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.blk .l{text-align:left;font-size:13px;color:var(--mute);white-space:nowrap}
+.blk .hn{font-weight:600;color:var(--mute);font-size:14px}
+.blk .tt{font:700 18px "Barlow Condensed",sans-serif}
+.hc{cursor:pointer}
+.hc.on{background:var(--green2)}
+.sv{display:inline-grid;place-items:center;width:30px;height:30px;font:700 19px "Barlow Condensed",sans-serif}
+.sv.bir{border:2px solid var(--bird);border-radius:50%}
+.sv.bog{border:2px solid var(--ink)}
+.sv.dbl{background:var(--flag);color:#fff;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--flag)}
+.sv.no{color:var(--mute);font-weight:500}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:20px;padding:22px max(4vw,16px)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.pane{padding:18px}
+.eh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:30px;line-height:1.1;margin:0;letter-spacing:-.01em}
+h3{font-size:18px;margin:20px 0 8px}
+.lb{font-size:14px;color:var(--mute);margin:16px 0 6px}
+.nums{display:flex;flex-wrap:wrap;gap:6px}
+.nums button,.pane .seg button,.stp button{min-width:46px;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 21px "Barlow Condensed",sans-serif}
+.pane .seg button{font:600 16px Barlow,"PingFang SC","Apple SD Gothic Neo",sans-serif;padding:0 12px}
+.nums button.pr{box-shadow:inset 0 -4px 0 var(--sand)}
+.nums button.on,.pane .seg button.on{background:var(--green);border-color:var(--green);color:#fff}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.stp{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stp div{font-size:14px;color:var(--mute);min-height:2.6em}
+.stp p{display:flex;align-items:center;justify-content:space-between;margin:4px 0 0}
+.stp b{font:700 28px "Barlow Condensed",sans-serif;min-width:1.4em;text-align:center}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}.stp{display:flex;align-items:center;justify-content:space-between;gap:8px}.stp div{min-height:0}.stp p{margin:0;gap:10px}}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;margin-top:16px}
+.tags span{padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600;background:var(--green2)}
+.tags .bad{background:var(--flag);color:#fff}
+.tags .warn{background:var(--sand);color:#3a2f10}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.nav button,.btn{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:0 16px}
+.nav .go,.btn.go{background:var(--green);border-color:var(--green);color:#fff}
+.lnk{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:44px;padding:0 4px;font-size:14px}
+.big2{display:flex;align-items:baseline;gap:12px;font-family:"Barlow Condensed",sans-serif;margin-top:4px}
+.big2 b{font-size:64px;line-height:.95}
+.big2 span{font-size:26px;font-weight:700}
+.big2 em{font:14px Barlow,"PingFang SC",sans-serif;color:var(--mute);font-style:normal}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px 14px;margin-top:14px}
+.sb{border-top:2px solid var(--green);padding-top:4px}
+.sb b{display:block;font:700 28px "Barlow Condensed",sans-serif;white-space:nowrap}
+.sb span{font-size:13px;color:var(--mute)}
+.sb.hot{border-color:var(--flag)}
+.sb.hot b{color:var(--flag)}
+.bl{list-style:none;padding:0;margin:0}
+.bl li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.bl li b{font:700 19px "Barlow Condensed",sans-serif;white-space:nowrap}
+.bl li span{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--sand);color:#3a2f10}
+.copyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+textarea{width:100%;font:inherit;font-size:15px;line-height:1.5;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink);min-height:120px}
+.hist{padding:0 max(4vw,16px) 40px}
+.hh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.newp{padding:14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr{cursor:pointer}
+tr.cur{background:var(--green2)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--green2)}
+.chip.t{background:var(--flag);color:#fff}
+.smp{background:var(--sand);color:#3a2f10;padding:10px 14px;border-radius:10px;margin:0 0 14px;font-size:15px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+@media(prefers-reduced-motion:no-preference){.sv.dbl{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.7)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="hd">
+    <div><h1 data-t="title">Jidam round card</h1><p class="rules" data-t="rules"></p></div>
+    <div class="right"><div class="langs" id="langs"></div><div class="sc" id="sc"></div><div class="st" id="st"></div></div>
+  </div>
+  <div class="meta">
+    <label><span data-t="date"></span><input id="fDate" type="date"></label>
+    <label><span data-t="course"></span><input id="fCourse" list="courses" autocomplete="off"></label>
+    <label><span data-t="tees"></span><input id="fTee" autocomplete="off"></label>
+    <label><span data-t="type"></span><span class="seg" id="typeSeg"></span></label>
+  </div>
+  <div class="card rib" id="rib"></div>
+  <datalist id="courses"></datalist>
+</div></header>
+<main class="main wrap">
+  <section class="card pane" id="entry"></section>
+  <section class="card pane" id="stats"></section>
+</main>
+<section class="hist wrap">
+  <div class="hh"><h2 data-t="rounds"></h2><span class="seg"><a class="lnk" id="paper" hidden href="print.html" data-t="paper" style="display:inline-flex;align-items:center"></a><button class="btn go" data-act="new" data-t="newRound"></button></span></div>
+  <div id="newp"></div>
+  <div class="scroll"><table class="stack" id="hist"></table></div>
+</section>
+<script>
+{
+const L={
+zh:{title:'智澹下场记分卡',rules:'按比赛规则打：每一杆都推进洞 · 不重打 · 罚杆照算 · 从比赛梯台开球',date:'日期',course:'球场',tees:'梯台',type:'类型',prac:'练习',tour:'比赛',notes:'备注',newRound:'新一轮',nine:'9 洞',eighteen:'18 洞',front:'9 洞 · 前九 1–9',back:'9 洞 · 后九 10–18',newHow:'记几洞？',cancel:'取消',hole:'第 {0} 洞',par:'标准杆',strokes:'杆数',putts:'推杆',pen:'罚杆',bk:'沙坑里打了几杆',ch:'果岭边切 / 劈（30 米内）',teeShot:'开球',fw:'球道',left:'左',right:'右',trouble:'麻烦',par3:'三杆洞不记开球',clear:'清空这一洞',prev:'上一洞',next:'下一洞',gir:'标准杆上果岭',ud:'救回帕',three:'三推',big:'大洞（双柏忌以上）',stats:'本轮统计',played:'已记 {0} 洞',puttsPer:'推杆（每洞）',oneP:'一推',fwHit:'球道命中',girHit:'标准杆上果岭',udHit:'救帕（没上果岭仍打帕）',pens:'罚杆',bks:'沙坑杆',chs:'切 / 劈',bigs:'大洞',bigWhere:'大洞丢在哪里',noBig:'这一轮没有大洞',parAvg:'三 / 四 / 五杆洞平均',copy:'复制给教练',copied:'已复制，可以贴到微信或这里',copyFail:'复制不了，请长按下面的文字复制',rounds:'历史记录',colDate:'日期',colCourse:'球场',colType:'类型',colScore:'杆数',colPutt:'推杆/洞',colUd:'救帕',colBig:'大洞',del:'删除这一轮',delConfirm:'再点一次确认删除',sampleNote:'这是示例，不是智澹的成绩。点"新一轮"开始记录，保存第一轮后示例就消失。',st_loading:'正在连接…',st_slow:'云端连接慢，显示的可能不是最新',st_synced:'已连接云端',st_saved:'已保存到云端',st_saving:'保存中…',st_retry:'保存失败，正在重试…',st_local:'只保存在这台设备上',st_ro:'只能查看，不能修改',st_quota:'存储满了，请删掉旧的几轮',st_offline:'连不上云端',rPen:'罚杆',rBk:'沙坑',rCh:'果岭边多切',r3p:'三推',rOther:'其他',out:'前九',in:'后九',tot:'合计',rowHole:'洞',rowPar:'标准杆',rowScore:'杆数',rowPutt:'推杆',coursePh:'例：Laguna Masters',teePh:'例：红梯',notesPh:'天气、状态、记得的好球坏球',sample:'示例',holeN:'{0} 号洞',cnt:'{0} 杆（标准杆 {1}）',paper:'打印纸质记分卡'},
+en:{title:'Jidam round card',rules:'Tournament rules: hole out every putt · no mulligans · count every penalty · play the tournament tees',date:'Date',course:'Course',tees:'Tees',type:'Type',prac:'Practice',tour:'Tournament',notes:'Notes',newRound:'New round',nine:'9 holes',eighteen:'18 holes',front:'9 holes · front 1–9',back:'9 holes · back 10–18',newHow:'How many holes?',cancel:'Cancel',hole:'Hole {0}',par:'Par',strokes:'Strokes',putts:'Putts',pen:'Penalty strokes',bk:'Shots from bunkers',ch:'Chips & pitches (inside 30 m)',teeShot:'Tee shot',fw:'Fairway',left:'Left',right:'Right',trouble:'Trouble',par3:'Par 3: no tee shot record',clear:'Clear this hole',prev:'Previous',next:'Next hole',gir:'Green in regulation',ud:'Up & down',three:'3-putt',big:'Double bogey or worse',stats:'Round stats',played:'{0} holes in',puttsPer:'Putts (per hole)',oneP:'1-putts',fwHit:'Fairways',girHit:'Greens in regulation',udHit:'Up & downs (par after missing the green)',pens:'Penalties',bks:'Bunker shots',chs:'Chips & pitches',bigs:'Big holes',bigWhere:'Where the big holes came from',noBig:'No double bogeys this round',parAvg:'Par 3 / 4 / 5 average',copy:'Copy for the coach',copied:'Copied. Paste it into a chat',copyFail:'Copy is blocked here. Press and hold the text below',rounds:'Rounds',colDate:'Date',colCourse:'Course',colType:'Type',colScore:'Score',colPutt:'Putts/hole',colUd:'Up & down',colBig:'Big holes',del:'Delete this round',delConfirm:'Tap again to delete',sampleNote:'This is a sample, not Jidam\'s scores. Tap "New round" to start; the sample disappears once you save your first round.',st_loading:'Connecting…',st_slow:'Cloud is slow; this may not be the latest',st_synced:'Connected to the cloud',st_saved:'Saved to the cloud',st_saving:'Saving…',st_retry:'Save failed, retrying…',st_local:'Saved on this device only',st_ro:'View only',st_quota:'Storage is full; delete some old rounds',st_offline:'Cannot reach the cloud',rPen:'Penalty',rBk:'Bunker',rCh:'Extra chips',r3p:'3-putt',rOther:'Other',out:'Out',in:'In',tot:'Total',rowHole:'Hole',rowPar:'Par',rowScore:'Score',rowPutt:'Putts',coursePh:'e.g. Laguna Masters',teePh:'e.g. Red',notesPh:'Weather, mood, shots he remembers',sample:'Sample',holeN:'Hole {0}',cnt:'{0} strokes (par {1})',paper:'Printable paper card'},
+ko:{title:'지담 라운드 기록',rules:'대회 규칙대로: 모든 퍼트 홀아웃 · 멀리건 없음 · 벌타 모두 기록 · 대회 티에서 플레이',date:'날짜',course:'코스',tees:'티',type:'구분',prac:'연습',tour:'대회',notes:'메모',newRound:'새 라운드',nine:'9홀',eighteen:'18홀',front:'9홀 · 전반 1–9',back:'9홀 · 후반 10–18',newHow:'몇 홀을 기록할까요?',cancel:'취소',hole:'{0}번 홀',par:'파',strokes:'타수',putts:'퍼트',pen:'벌타',bk:'벙커에서 친 샷',ch:'칩·피치 (30m 이내)',teeShot:'티샷',fw:'페어웨이',left:'왼쪽',right:'오른쪽',trouble:'트러블',par3:'파3 홀은 티샷 기록 안 함',clear:'이 홀 지우기',prev:'이전 홀',next:'다음 홀',gir:'파온',ud:'업앤다운',three:'3퍼트',big:'더블보기 이상',stats:'라운드 통계',played:'{0}개 홀 입력',puttsPer:'퍼트 (홀당)',oneP:'1퍼트',fwHit:'페어웨이 안착',girHit:'파온',udHit:'업앤다운 (그린을 놓치고 파)',pens:'벌타',bks:'벙커샷',chs:'칩·피치',bigs:'큰 실수 홀',bigWhere:'큰 실수가 나온 이유',noBig:'더블보기 이상 없음',parAvg:'파3 / 파4 / 파5 평균',copy:'코치에게 보낼 요약 복사',copied:'복사됨. 채팅에 붙여 넣으세요',copyFail:'여기서는 복사가 막혀 있습니다. 아래 글을 길게 눌러 복사하세요',rounds:'라운드 기록',colDate:'날짜',colCourse:'코스',colType:'구분',colScore:'스코어',colPutt:'퍼트/홀',colUd:'업앤다운',colBig:'큰 실수',del:'이 라운드 삭제',delConfirm:'한 번 더 누르면 삭제',sampleNote:'예시입니다. 지담의 기록이 아닙니다. "새 라운드"를 누르면 기록을 시작하고, 첫 라운드를 저장하면 예시는 사라집니다.',st_loading:'연결 중…',st_slow:'클라우드 연결이 느립니다. 최신이 아닐 수 있습니다',st_synced:'클라우드 연결됨',st_saved:'클라우드에 저장됨',st_saving:'저장 중…',st_retry:'저장 실패, 다시 시도 중…',st_local:'이 기기에만 저장됨',st_ro:'보기 전용',st_quota:'저장 공간이 가득 찼습니다. 오래된 라운드를 지우세요',st_offline:'클라우드에 연결할 수 없습니다',rPen:'벌타',rBk:'벙커',rCh:'칩 실수',r3p:'3퍼트',rOther:'기타',out:'전반',in:'후반',tot:'합계',rowHole:'홀',rowPar:'파',rowScore:'타수',rowPutt:'퍼트',coursePh:'예: Laguna Masters',teePh:'예: 레드',notesPh:'날씨, 컨디션, 기억나는 샷',sample:'예시',holeN:'{0}번 홀',cnt:'{0}타 (파 {1})',paper:'종이 기록지 인쇄'}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return JSON.parse(localStorage.getItem('jgolf_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('jgolf_'+k,JSON.stringify(v))}catch(e){}}};
+let lang=ls.get('lang');if(!L[lang])lang='en';
+const t=(k,...a)=>{let s=L[lang][k]??L.en[k]??k;a.forEach((v,i)=>{s=s.replace('{'+i+'}',v)});return s};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const int=v=>{const n=Math.round(Number(v));return Number.isFinite(n)&&n>0?Math.min(n,30):0};
+const sgn=d=>d>0?'+'+d:d===0?'E':String(d);
+function norm(r){
+  const n=r.n===9?9:18,src=Array.isArray(r.holes)?r.holes:[];
+  const holes=Array.from({length:n},(_,i)=>{const h=src[i]||{};return{par:[3,4,5].includes(+h.par)?+h.par:4,s:int(h.s),p:h.p===null||h.p===undefined||h.p===''?null:Math.min(int(h.p),9),pen:int(h.pen),bk:int(h.bk),ch:int(h.ch),tee:['F','L','R','X'].includes(h.tee)?h.tee:''}});
+  return{id:String(r.id||''),date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:today(),course:String(r.course||'').slice(0,60),tee:String(r.tee||'').slice(0,20),type:r.type==='t'?'t':'p',n,start:n===9&&+r.start===10?10:1,holes,notes:String(r.notes||'').slice(0,500),updated:Number(r.updated)||0,sample:!!r.sample};
+}
+function sample(){
+  const P=[4,4,3,5,4,4,3,5,4],S=[[5,2,0,0,1,'F'],[4,2,0,0,0,'F'],[3,1,0,0,1,''],[7,3,0,0,1,'L'],[7,2,1,1,1,'R'],[5,2,0,0,1,'F'],[3,2,0,0,0,''],[6,2,0,0,1,'F'],[6,2,0,0,2,'X']];
+  return norm({id:'sample',sample:true,date:today(),course:'Laguna Masters',tee:'Red',type:'p',n:9,start:1,holes:P.map((par,i)=>({par,s:S[i][0],p:S[i][1],pen:S[i][2],bk:S[i][3],ch:S[i][4],tee:S[i][5]}))});
+}
+// Rounds already played before this page went online (hole scores only, no putt details).
+const TPS=[5,4,3,4,4,5,4,3,4,5,4,3,4,4,4,4,3,4];
+const SEED=[
+ {id:'r20261205-ajm1',date:'2026-12-05',updated:1764900000000,S:[7,6,4,6,5,4,7,6,6,5,5,5,7,6,8,5,6,6],notes:'SJDT Asian Junior Masters 2027 qualifier, round 1, BD division. Hole scores only, no putt details. 只有每洞杆数，没有推杆细节。Final: 12th of 12 (R2 cancelled for rain).'},
+ {id:'r20261206-ajm3',date:'2026-12-06',updated:1764990000000,S:[6,9,4,6,7,9,8,3,5,6,6,4,7,7,5,5,3,6],notes:'SJDT AJM 2027 qualifier, final round (R2 cancelled for rain). Hole scores from the live leaderboard add to 106; the official PDF says 105 (one hole corrected, not known which). Holes 2-7 +19, holes 8-18 +15. One 4-putt from under 1 m, hole not known. 官方成绩 105；1 米 4 推是哪一洞不确定。'}
+].map(x=>norm({...x,course:'Tanjong Puteri Straits',tee:'Red',type:'t',n:18,start:1,holes:TPS.map((par,i)=>({par,s:x.S[i],p:null}))}));
+function hx(h){
+  if(!h.s)return null;
+  const d=h.s-h.par,p=h.p,gir=p===null?null:h.s-p<=h.par-2,ud=gir===false?h.s<=h.par:null,big=d>=2,why=[];
+  if(big){if(h.pen)why.push('rPen');if(h.bk)why.push('rBk');if(h.ch>=2)why.push('rCh');if(p!==null&&p>=3)why.push('r3p');if(!why.length)why.push('rOther')}
+  return{d,gir,ud,big,why,three:p!==null&&p>=3};
+}
+function stats(r){
+  const o={n:0,s:0,par:0,p:0,pn:0,one:0,three:0,fw:0,fwa:0,gir:0,gira:0,ud:0,uda:0,pen:0,bk:0,ch:0,big:[],bp:{3:[0,0],4:[0,0],5:[0,0]}};
+  r.holes.forEach((h,i)=>{const x=hx(h);if(!x)return;o.n++;o.s+=h.s;o.par+=h.par;o.pen+=h.pen;o.bk+=h.bk;o.ch+=h.ch;o.bp[h.par][0]+=h.s;o.bp[h.par][1]++;
+    if(h.p!==null){o.p+=h.p;o.pn++;if(h.p===1)o.one++;if(h.p>=3)o.three++}
+    if(h.par>=4&&h.tee){o.fwa++;if(h.tee==='F')o.fw++}
+    if(x.gir!==null){o.gira++;if(x.gir)o.gir++}
+    if(x.ud!==null){o.uda++;if(x.ud)o.ud++}
+    if(x.big)o.big.push({no:r.start+i,s:h.s,par:h.par,why:x.why});});
+  return o;
+}
+let cur=null,sel=0,rounds=[],mode='wait',readOnly=false,status='st_loading',pend=null,saving=false,tmr=null,col=null,delArm=false,newOpen=false,copyMsg='',copyTxt='',firstSnap=true;
+const ro=()=>!cur||cur.sample||readOnly||mode==='wait';
+const all=()=>{const m=new Map(rounds.map(r=>[r.id,r]));if(cur&&!cur.sample)m.set(cur.id,cur);return[...m.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated)};
+const firstEmpty=r=>{const i=r.holes.findIndex(h=>!h.s);return i<0?0:i};
+function touch(){if(ro())return;cur.updated=Date.now();pend=cur;ls.set('draft',cur);status='st_saving';render();clearTimeout(tmr);tmr=setTimeout(flush,1200)}
+async function flush(){
+  clearTimeout(tmr);if(saving||!pend)return;saving=true;const r=pend;pend=null;
+  const body=JSON.parse(JSON.stringify(r));delete body.id;delete body.sample;let again=true;
+  try{
+    if(mode==='db')await col.doc(r.id).set(body);
+    else{const list=(ls.get('rounds')||[]).filter(x=>x&&x.id!==r.id);list.push(r);ls.set('rounds',list);rounds=list.map(norm)}
+    if(!pend){ls.set('draft',null);status=mode==='db'?'st_saved':'st_local'}
+  }catch(e){const c=e&&e.code;pend=pend||r;
+    if(c==='invalid_argument'||c==='not_granted'){readOnly=true;status='st_ro';pend=null;again=false}
+    else if(c==='quota_exceeded'){status='st_quota';again=false}
+    else{status='st_retry';again=false;setTimeout(flush,2500+Math.random()*2500)}}
+  saving=false;render();if(pend&&again)flush();
+}
+function onRounds(list){
+  rounds=list.map(norm).filter(r=>r.id&&r.id!=='sample');
+  if(cur&&!cur.sample){const s=rounds.find(r=>r.id===cur.id);if(s&&!pend&&!saving&&s.updated>cur.updated)cur=s}
+  if(!cur||cur.sample){if(rounds.length){cur=all()[0];sel=firstEmpty(cur)}else{cur=sample();sel=0}}
+  if(firstSnap){firstSnap=false;const d=ls.get('draft');if(d&&d.id){const dn=norm(d),s=rounds.find(r=>r.id===dn.id);if(!s||s.updated<dn.updated){cur=dn;sel=firstEmpty(dn);pend=dn;flush()}}}
+  render();
+}
+async function open(id){if(pend)await flush();const r=all().find(x=>x.id===id);if(r){cur=r;sel=firstEmpty(r);delArm=false;copyTxt='';copyMsg='';render();window.scrollTo({top:0,behavior:'smooth'})}}
+async function create(n,start){
+  if(pend)await flush();const prev=all().find(r=>r.type==='p');const id='r'+today().replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,7);
+  cur=norm({id,date:today(),course:prev?prev.course:'',tee:prev?prev.tee:'',type:'p',n,start,holes:[]});
+  const same=all().find(r=>r.id!==id&&r.course===cur.course&&r.n===n&&r.start===start);if(same)cur.holes.forEach((h,i)=>{h.par=same.holes[i].par});
+  sel=0;newOpen=false;delArm=false;copyTxt='';touch();window.scrollTo({top:0,behavior:'smooth'});
+}
+async function del(){
+  if(!delArm){delArm=true;render();return}
+  const id=cur.id;delArm=false;pend=null;clearTimeout(tmr);ls.set('draft',null);
+  try{if(mode==='db')await col.doc(id).delete();else{const list=(ls.get('rounds')||[]).filter(x=>x&&x.id!==id);ls.set('rounds',list)}}catch(e){status='st_retry'}
+  rounds=rounds.filter(r=>r.id!==id);cur=null;const rest=all();cur=rest[0]||sample();sel=firstEmpty(cur);render();
+}
+function copyText(){
+  const s=stats(cur),r=cur;const L1=[`${t('title')} · ${r.date} · ${r.course||'-'} (${r.tee||'-'}) · ${t(r.type==='t'?'tour':'prac')} · ${t(r.n===18?'eighteen':'nine')}`];
+  L1.push(`${t('strokes')} ${s.s} (${sgn(s.s-s.par)}) · ${t('played',s.n)}`);
+  L1.push(`${t('putts')} ${s.p} · ${t('three')} ${s.three} · ${t('oneP')} ${s.one}`);
+  L1.push(`${t('fwHit')} ${s.fw}/${s.fwa} · ${t('girHit')} ${s.gir}/${s.gira} · ${t('ud')} ${s.ud}/${s.uda}`);
+  L1.push(`${t('pens')} ${s.pen} · ${t('bks')} ${s.bk} · ${t('chs')} ${s.ch} · ${t('bigs')} ${s.big.length}`);
+  L1.push(r.holes.map((h,i)=>h.s?`${r.start+i}:${h.s}/${h.par}${h.p!==null?' p'+h.p:''}${h.pen?' pen'+h.pen:''}${h.bk?' bk'+h.bk:''}${h.ch?' ch'+h.ch:''}${h.tee?' '+h.tee:''}`:'').filter(Boolean).join(' | '));
+  s.big.forEach(b=>L1.push(`${t('holeN',b.no)} ${t('cnt',b.s,b.par)} ${b.why.map(w=>t(w)).join(' + ')}`));
+  if(r.notes)L1.push(`${t('notes')}: ${r.notes}`);
+  return L1.join('\n');
+}
+function rib(){
+  const r=cur,blocks=r.n===18?[[0,'out'],[9,'in']]:[[0,r.start===10?'in':'out']];
+  return blocks.map(([o,k])=>{const hs=r.holes.slice(o,o+9);let ps=0,ss=0,pp=0,pc=0,sc=0;
+    const cells=f=>hs.map((h,j)=>`<div class="hc${o+j===sel?' on':''}" data-act="hole" data-i="${o+j}">${f(h,j)}</div>`).join('');
+    hs.forEach(h=>{ps+=h.par;if(h.s){ss+=h.s;sc++}if(h.p!==null){pp+=h.p;pc++}});
+    return`<div class="blk"><div class="l">${t('rowHole')}</div>${cells((h,j)=>`<span class="hn">${r.start+o+j}</span>`)}<div class="l tt" style="text-align:center">${t(k)}</div>
+<div class="l">${t('rowPar')}</div>${cells(h=>h.par)}<div>${ps}</div>
+<div class="l">${t('rowScore')}</div>${cells(h=>{const x=hx(h);const c=!x?'no':x.d<0?'bir':x.d===1?'bog':x.d>=2?'dbl':'';return`<span class="sv ${c}">${h.s||'·'}</span>`})}<div class="tt">${sc?ss:''}</div>
+<div class="l">${t('rowPutt')}</div>${cells(h=>h.p===null?'·':h.p)}<div>${pc?pp:''}</div></div>`}).join('');
+}
+function entry(){
+  const r=cur,h=r.holes[sel],x=hx(h),dis=ro()?' disabled':'',mx=Math.max(h.par+5,h.s);
+  const nums=Array.from({length:mx},(_,i)=>i+1).map(v=>`<button${dis} class="${v===h.s?'on':''}${v===h.par?' pr':''}" data-act="s" data-v="${v}">${v}</button>`).join('')+`<button${dis} data-act="s" data-v="${mx+1}" aria-label="+">+</button>`;
+  const pts=[0,1,2,3,4,5].map(v=>`<button${dis} class="${v===h.p?'on':''}" data-act="p" data-v="${v}">${v}</button>`).join('');
+  const step=k=>`<div class="stp"><div>${t(k)}</div><p><button${dis} data-act="st" data-k="${k}" data-d="-1" aria-label="-">−</button><b>${h[k]}</b><button${dis} data-act="st" data-k="${k}" data-d="1" aria-label="+">+</button></p></div>`;
+  const tee=h.par>=4?`<div class="seg">${[['F','fw'],['L','left'],['R','right'],['X','trouble']].map(([v,k])=>`<button${dis} class="${h.tee===v?'on':''}" data-act="tee" data-v="${v}">${t(k)}</button>`).join('')}</div>`:`<p class="note">${t('par3')}</p>`;
+  const tags=x?[x.gir?`<span>${t('gir')}</span>`:'',x.ud?`<span>${t('ud')}</span>`:'',x.three?`<span class="warn">${t('three')}</span>`:'',x.big?`<span class="bad">${t('big')}</span>`:''].join(''):'';
+  return`${cur.sample?`<p class="smp">${t('sampleNote')}</p>`:''}<div class="eh"><h2>${t('hole',r.start+sel)}</h2><div class="seg"><span class="note" style="margin:0 4px 0 0;align-self:center">${t('par')}</span>${[3,4,5].map(v=>`<button${dis} class="${h.par===v?'on':''}" data-act="par" data-v="${v}">${v}</button>`).join('')}</div></div>
+<div class="lb">${t('strokes')}</div><div class="nums">${nums}</div>
+<div class="lb">${t('putts')}</div><div class="nums">${pts}</div>
+<div class="steps">${step('pen')}${step('bk')}${step('ch')}</div>
+<div class="lb">${t('teeShot')}</div>${tee}
+<div class="tags">${tags}</div>
+<div class="nav"><button data-act="prev"${sel===0?' disabled':''}>${t('prev')}</button><button class="go" data-act="next"${sel===r.n-1?' disabled':''}>${t('next')}</button></div>
+${ro()?'':`<button class="lnk" data-act="clear">${t('clear')}</button>`}`;
+}
+function statsPane(){
+  const s=stats(cur),avg=k=>s.bp[k][1]?(s.bp[k][0]/s.bp[k][1]).toFixed(1):'–';
+  const box=(v,k,hot)=>`<div class="sb${hot?' hot':''}"><b>${v}</b><span>${t(k)}</span></div>`;
+  const big=s.big.length?`<ul class="bl">${s.big.map(b=>`<li><b>${esc(t('holeN',b.no))}</b> ${esc(t('cnt',b.s,b.par))} ${b.why.map(w=>`<span>${t(w)}</span>`).join('')}</li>`).join('')}</ul>`:`<p class="note">${s.n?t('noBig'):''}</p>`;
+  return`<h2>${t('stats')}</h2><div class="big2"><b>${s.n?s.s:'–'}</b><span>${s.n?sgn(s.s-s.par):''}</span><em>${t('played',s.n)}</em></div>
+<div class="sg">${box(s.big.length,'bigs',s.big.length>0)}${box(s.pn?`${s.p} · ${(s.p/s.pn).toFixed(1)}`:'–','puttsPer')}${box(s.three,'three',s.three>0)}${box(s.one,'oneP')}${box(`${s.fw}/${s.fwa}`,'fwHit')}${box(`${s.gir}/${s.gira}`,'girHit')}${box(`${s.ud}/${s.uda}`,'udHit')}${box(s.pen,'pens',s.pen>0)}${box(s.bk,'bks')}${box(s.ch,'chs')}${box(`${avg(3)} · ${avg(4)} · ${avg(5)}`,'parAvg')}</div>
+<h3>${t('bigWhere')}</h3>${big}
+<h3>${t('notes')}</h3><textarea id="fNotes" placeholder="${esc(t('notesPh'))}"${ro()?' disabled':''}>${esc(cur.notes)}</textarea>
+<div class="copyrow"><button class="btn go" data-act="copy">${t('copy')}</button><span class="note">${esc(copyMsg)}</span>${ro()||cur.sample?'':`<button class="lnk" data-act="del">${t(delArm?'delConfirm':'del')}</button>`}</div>
+${copyTxt?`<textarea readonly style="margin-top:10px">${esc(copyTxt)}</textarea>`:''}`;
+}
+function hist(){
+  const list=all(),rows=(list.length?list:[cur]).map(r=>{const s=stats(r);return`<tr data-act="open" data-id="${esc(r.id)}" class="${r.id===cur.id?'cur':''}"><td>${esc(r.date)}${r.sample?` <span class="chip">${t('sample')}</span>`:''}</td><td>${esc(r.course||'–')} <span class="note">${esc(r.tee)}</span></td><td><span class="chip${r.type==='t'?' t':''}">${t(r.type==='t'?'tour':'prac')}</span> ${r.n}</td><td class="n">${s.n?`${s.s} (${sgn(s.s-s.par)})`:'–'}</td><td class="n">${s.pn?(s.p/s.pn).toFixed(1):'–'}</td><td class="n">${s.ud}/${s.uda}</td><td class="n">${s.big.length}</td></tr>`}).join('');
+  return`<thead><tr><th>${t('colDate')}</th><th>${t('colCourse')}</th><th>${t('colType')}</th><th class="n">${t('colScore')}</th><th class="n">${t('colPutt')}</th><th class="n">${t('colUd')}</th><th class="n">${t('colBig')}</th></tr></thead><tbody>${rows}</tbody>`;
+}
+function render(){
+  document.documentElement.lang=lang==='zh'?'zh':lang;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});
+  $('#langs').innerHTML=[['zh','中'],['en','EN'],['ko','한']].map(([k,n])=>`<button class="${k===lang?'on':''}" data-act="lang" data-v="${k}">${n}</button>`).join('');
+  $('#st').textContent=t(status);
+  if(!cur){$('#rib').innerHTML='';return}
+  const s=stats(cur);$('#sc').innerHTML=s.n?`<b>${s.s}</b><span>${sgn(s.s-s.par)}</span>`:'';
+  const fD=$('#fDate'),fC=$('#fCourse'),fT=$('#fTee');
+  [fD,fC,fT].forEach(f=>{f.disabled=ro()});
+  if(document.activeElement!==fD)fD.value=cur.date;if(document.activeElement!==fC)fC.value=cur.course;if(document.activeElement!==fT)fT.value=cur.tee;
+  fC.placeholder=t('coursePh');fT.placeholder=t('teePh');
+  $('#typeSeg').innerHTML=[['p','prac'],['t','tour']].map(([v,k])=>`<button${ro()?' disabled':''} class="${cur.type===v?'on':''}" data-act="type" data-v="${v}">${t(k)}</button>`).join('');
+  $('#courses').innerHTML=[...new Set(all().map(r=>r.course).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+  $('#rib').innerHTML=rib();
+  const notesFocus=document.activeElement&&document.activeElement.id==='fNotes';
+  $('#entry').innerHTML=entry();if(!notesFocus)$('#stats').innerHTML=statsPane();
+  $('#newp').innerHTML=newOpen?`<div class="card newp"><span>${t('newHow')}</span><button class="btn go" data-act="mk" data-n="18" data-st="1">${t('eighteen')}</button><button class="btn" data-act="mk" data-n="9" data-st="1">${t('front')}</button><button class="btn" data-act="mk" data-n="9" data-st="10">${t('back')}</button><button class="lnk" data-act="cancel">${t('cancel')}</button></div>`:'';
+  $('#hist').innerHTML=hist();
+  document.querySelector('[data-act="new"]').disabled=mode==='wait'||readOnly;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='lang'){lang=v;ls.set('lang',v);render();return}
+  if(a==='hole'){sel=+b.dataset.i;render();return}
+  if(a==='prev'){if(sel>0)sel--;render();return}
+  if(a==='next'){if(sel<cur.n-1)sel++;render();return}
+  if(a==='open'){open(b.dataset.id);return}
+  if(a==='new'){newOpen=!newOpen;render();return}
+  if(a==='cancel'){newOpen=false;render();return}
+  if(a==='mk'){create(+b.dataset.n,+b.dataset.st);return}
+  if(a==='copy'){copyTxt='';const txt=copyText();try{await navigator.clipboard.writeText(txt);copyMsg=t('copied')}catch(err){copyMsg=t('copyFail');copyTxt=txt}render();return}
+  if(ro())return;
+  const h=cur.holes[sel];
+  if(a==='del'){del();return}
+  if(a==='par')h.par=+v;
+  else if(a==='s')h.s=+v;
+  else if(a==='p')h.p=+v;
+  else if(a==='st')h[b.dataset.k]=Math.max(0,Math.min(20,h[b.dataset.k]+(+b.dataset.d)));
+  else if(a==='tee')h.tee=h.tee===v?'':v;
+  else if(a==='type')cur.type=v;
+  else if(a==='clear')cur.holes[sel]={par:h.par,s:0,p:null,pen:0,bk:0,ch:0,tee:''};
+  else return;
+  delArm=false;touch();
+});
+document.addEventListener('input',e=>{
+  if(ro())return;const id=e.target.id;
+  if(id==='fDate'&&/^\d{4}-\d\d-\d\d$/.test(e.target.value))cur.date=e.target.value;
+  else if(id==='fCourse')cur.course=e.target.value.slice(0,60);
+  else if(id==='fTee')cur.tee=e.target.value.slice(0,20);
+  else if(id==='fNotes')cur.notes=e.target.value.slice(0,500);
+  else return;
+  touch();
+});
+document.addEventListener('change',e=>{
+  if(ro()||e.target.id!=='fCourse')return;
+  if(cur.holes.some(h=>h.s))return;
+  const same=all().find(r=>r.id!==cur.id&&r.course===cur.course&&r.n===cur.n&&r.start===cur.start);
+  if(same){cur.holes.forEach((h,i)=>{h.par=same.holes[i].par});touch()}
+});
+document.addEventListener('focusout',e=>{if(e.target.id==='fNotes')setTimeout(render,0)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pend)flush()});
+async function init(){
+  render();const C=window.claude;let d=null;
+  if(C&&C.use){try{d=await C.use('db')}catch(e){d=null}}
+  if(d){
+    mode='db';col=d.collection('rounds');
+    try{const u=await C.use('user');if(u&&u.can){const w=await u.can('data.write');if(w===false)readOnly=true}}catch(e){}
+    status='st_loading';render();
+    const lt=setTimeout(()=>{if(status==='st_loading'){status='st_slow';render()}},10000);
+    col.onSnapshot(snap=>{if(!snap.metadata.fromCache){clearTimeout(lt);if(status==='st_loading'||status==='st_slow')status=readOnly?'st_ro':'st_synced'}onRounds(snap.docs.map(x=>({...x.data(),id:x.id})))},err=>{clearTimeout(lt);status='st_offline';if(!cur)onRounds([]);else render()});
+  }else{mode='local';status='st_local';$('#paper').hidden=false;
+    let list=(ls.get('rounds')||[]).filter(Boolean);const done=ls.get('seeded')||[];
+    const add=SEED.filter(r=>!done.includes(r.id)&&!list.some(x=>x.id===r.id));
+    if(add.length){list=list.concat(add);ls.set('rounds',list)}
+    ls.set('seeded',SEED.map(r=>r.id));onRounds(list)}
+}
+init();
+}
+</script>
+</body>
+</html>

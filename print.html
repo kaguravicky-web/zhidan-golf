@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jidam Round Card (print)</title>
+<style>
+@page{size:A4 portrait;margin:12mm}
+*{box-sizing:border-box}
+body{margin:0;font:11pt/1.35 "Helvetica Neue",Arial,"PingFang SC",sans-serif;color:#12241a}
+h1{font-size:20pt;margin:0;color:#1d5c38}
+.rules{font-size:9.5pt;margin:2mm 0 4mm;padding:2mm 3mm;background:#e2eee4;border-left:3mm solid #1d5c38}
+.meta{display:grid;grid-template-columns:1.1fr 1.6fr 0.9fr 1.4fr;gap:3mm;margin-bottom:4mm;font-size:10pt}
+.meta div{border-bottom:1px solid #12241a;padding-bottom:5mm}
+table{width:100%;border-collapse:collapse;margin-bottom:4mm;font-size:10pt}
+th,td{border:1px solid #9fb0a4;text-align:center;height:8.2mm;padding:0 1mm}
+th{background:#1d5c38;color:#fff;font-weight:600;font-size:8.5pt;line-height:1.15;height:auto;padding:1.5mm 1mm}
+th small{display:block;font-weight:400;opacity:.85}
+td.h{font-weight:700;background:#f3f5f0;width:9mm}
+td.tee{font-size:8.5pt;color:#5a6b60;letter-spacing:.5mm}
+tr.tot td{background:#e2eee4;font-weight:700}
+.legend{font-size:8.5pt;color:#5a6b60;margin:-2mm 0 3mm}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:4mm;font-size:10pt}
+.box{border:1px solid #9fb0a4;padding:2mm 3mm;min-height:26mm}
+.box b{color:#cf3a22}
+.lines div{border-bottom:1px solid #c9d3cb;height:6.5mm}
+</style>
+</head>
+<body>
+<h1>Jidam round card <span style="font-size:12pt;color:#5a6b60;font-weight:400">· 智澹下场记分卡</span></h1>
+<div class="rules"><b>Tournament rules:</b> hole out every putt · no mulligans · count every penalty · play the tournament tees<br>按比赛规则打：每一杆都推进洞 · 不重打 · 罚杆照算 · 从比赛梯台开球</div>
+<div class="meta"><div>Date 日期</div><div>Course 球场</div><div>Tees 梯台</div><div>Practice ☐ &nbsp; Tournament ☐</div></div>
+<p class="legend">Bunker = shots played from bunkers 沙坑里打的杆数 · Chips = chips &amp; pitches inside 30 m, not putts 果岭边 30 米内切劈（不含推杆） · Tee: circle F fairway / L left / R right / X trouble（三杆洞不填）</p>
+<table>
+<thead><tr><th>Hole<small>洞</small></th><th>Par<small>标准杆</small></th><th>Strokes<small>杆数</small></th><th>Putts<small>推杆</small></th><th>Penalty<small>罚杆</small></th><th>Bunker<small>沙坑杆</small></th><th>Chips<small>切劈</small></th><th>Tee shot<small>开球</small></th><th style="width:30%">Notes<small>备注（为什么多杆）</small></th></tr></thead>
+<tbody id="out"></tbody>
+</table>
+<table>
+<thead><tr><th>Hole<small>洞</small></th><th>Par<small>标准杆</small></th><th>Strokes<small>杆数</small></th><th>Putts<small>推杆</small></th><th>Penalty<small>罚杆</small></th><th>Bunker<small>沙坑杆</small></th><th>Chips<small>切劈</small></th><th>Tee shot<small>开球</small></th><th style="width:30%">Notes<small>备注（为什么多杆）</small></th></tr></thead>
+<tbody id="in"></tbody>
+</table>
+<div class="bottom">
+<div class="box"><b>Big holes (double bogey or worse) 大洞</b><div class="lines"><div></div><div></div><div></div></div></div>
+<div class="box"><b style="color:#1d5c38">Totals 合计</b><div class="lines"><div>Strokes 杆数 ______ &nbsp; Putts 推杆 ______</div><div>3-putts 三推 ____ &nbsp; Penalties 罚杆 ____</div><div>Up &amp; downs 救帕 ____ / ____</div></div></div>
+</div>
+<script>
+const row=n=>`<tr><td class="h">${n}</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="tee">F &nbsp;L &nbsp;R &nbsp;X</td><td></td></tr>`;
+const tot=l=>`<tr class="tot"><td>${l}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+document.getElementById('out').innerHTML=[1,2,3,4,5,6,7,8,9].map(row).join('')+tot('Out');
+document.getElementById('in').innerHTML=[10,11,12,13,14,15,16,17,18].map(row).join('')+tot('In');
+</script>
+</body>
+</html>
