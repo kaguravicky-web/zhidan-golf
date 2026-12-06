@@ -19,6 +19,7 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"PingFang SC","Hiragino Sans GB","Apple SD Gothic Neo","Malgun Gothic","Noto Sans SC","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
@@ -147,7 +148,7 @@ tr.cur{background:var(--green2)}
 <section class="hist wrap">
   <div class="hh"><h2 data-t="rounds"></h2><span class="seg"><a class="lnk" id="arch" hidden href="?archive" data-t="archLink" style="display:inline-flex;align-items:center"></a><a class="lnk" id="paper" hidden href="print.html" data-t="paper" style="display:inline-flex;align-items:center"></a></span></div>
   <div class="scroll"><table class="stack" id="hist"></table></div>
-  <p class="ver">Version 2026-12-07 d</p>
+  <p class="ver">Version 2026-12-07 e</p>
 </section>
 <script>
 {
@@ -294,7 +295,7 @@ function render(){
   $('#newp').innerHTML=newOpen?`<div class="card newp"><span>${t('newHow')}</span><button class="btn go" data-act="mk" data-n="18" data-st="1">${t('eighteen')}</button><button class="btn" data-act="mk" data-n="9" data-st="1">${t('front')}</button><button class="btn" data-act="mk" data-n="9" data-st="10">${t('back')}</button><button class="lnk" data-act="cancel">${t('cancel')}</button></div>`:'';
   document.querySelector('[data-act="new"]').disabled=mode==='wait'||readOnly;
   ['#meta','#rib','#mainp'].forEach(q=>{$(q).style.display=cur?'':'none'});
-  $('#empty').hidden=!!cur||newOpen||mode==='wait';
+  $('#empty').hidden=!!cur||newOpen||mode==='wait'||status==='st_loading'||status==='st_slow';
   if(!cur){$('#rib').innerHTML='';$('#sc').innerHTML='';$('#hist').innerHTML='';return}
   const s=stats(cur);$('#sc').innerHTML=s.n?`<b>${s.s}</b><span>${sgn(s.s-s.par)}</span>`:'';
   const fD=$('#fDate'),fC=$('#fCourse'),fT=$('#fTee');
