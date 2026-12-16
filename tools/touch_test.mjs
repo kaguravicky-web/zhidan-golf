@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const URL_ = process.argv[2] || 'https://kaguravicky-web.github.io/zhidan-golf/?v=g';
+const URL_ = process.argv[2] || 'https://kaguravicky-web.github.io/zhidan-golf/?v=h';
 const PORT = 9333;
 const prof = mkdtempSync(join(process.argv[3] || '/tmp', 'prof-'));
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -43,7 +43,7 @@ try {
   await load(URL_);
   await ev(`localStorage.clear()`); await load(URL_);
   const ver = await ev(`document.querySelector('.ver')?.textContent`);
-  ok('latest version loaded', /2026-12-16 g/.test(ver || ''), ver);
+  ok('latest version loaded', /2026-12-16 h/.test(ver || ''), ver);
   ok('touch device', await ev(`navigator.maxTouchPoints>0 && matchMedia('(pointer:coarse)').matches`));
   ok('empty start shows the holes picker', await ev(`!!document.querySelector('[data-act=mk][data-n="18"]')`));
 
@@ -133,9 +133,11 @@ try {
 
   await tap('#arch'); await sleep(2000);
   const ar = await ev(`({h1:document.querySelector('h1').textContent,rows:document.querySelectorAll('#hist tbody tr').length,locked:[...document.querySelectorAll('#typeSeg button')].every(b=>b.disabled),note:!!document.querySelector('#entry .smp')})`);
-  ok('archive: 3 old rounds, view only, with a notice', /Archive/.test(ar.h1) && ar.rows === 3 && ar.locked && ar.note, ar);
+  ok('archive: 4 old rounds, view only, with a notice', /Archive/.test(ar.h1) && ar.rows === 4 && ar.locked && ar.note, ar);
   const wr = await ev(`[...document.querySelectorAll('#hist tbody tr')].map(r=>r.textContent).find(x=>/Warren/.test(x))||''`);
   ok('archive has the Warren tournament round (90)', /Warren/.test(wr) && /90/.test(wr), wr);
+  const lr = await ev(`[...document.querySelectorAll('#hist tbody tr')].map(r=>r.textContent).find(x=>/Laguna/.test(x))||''`);
+  ok('archive has the Laguna Masters round (94)', /Laguna/.test(lr) && /94 \(\+22\)/.test(lr), lr);
   await tap('#back'); await sleep(2000);
   ok('back to the card keeps the Warren round', (await ev(`location.search===''&&document.querySelector('#fCourse').value`)) === 'Warren');
 
