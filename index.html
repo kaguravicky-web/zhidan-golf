@@ -148,7 +148,7 @@ tr.cur{background:var(--green2)}
 <section class="hist wrap">
   <div class="hh"><h2 data-t="rounds"></h2><span class="seg"><a class="lnk" id="arch" hidden href="?archive" data-t="archLink" style="display:inline-flex;align-items:center"></a><a class="lnk" id="paper" hidden href="print.html" data-t="paper" style="display:inline-flex;align-items:center"></a></span></div>
   <div class="scroll"><table class="stack" id="hist"></table></div>
-  <p class="ver">Version 2026-12-07 f</p>
+  <p class="ver">Version 2026-12-16 g</p>
 </section>
 <script>
 {
@@ -173,6 +173,10 @@ function sample(){
   const P=[4,4,3,5,4,4,3,5,4],S=[[5,2,0,0,1,'F'],[4,2,0,0,0,'F'],[3,1,0,0,1,''],[7,3,0,0,1,'L'],[7,2,1,1,1,'R'],[5,2,0,0,1,'F'],[3,2,0,0,0,''],[6,2,0,0,1,'F'],[6,2,0,0,2,'X']];
   return norm({id:'sample',sample:true,date:today(),course:'Laguna Masters',tee:'Red',type:'p',n:9,start:1,holes:P.map((par,i)=>({par,s:S[i][0],p:S[i][1],pen:S[i][2],bk:S[i][3],ch:S[i][4],tee:S[i][5]}))});
 }
+// Courses with known pars, filled in automatically. Laguna Masters: from the printed club card (one par row for every tee; 36 + 36 = 72).
+const PRESETS=[{course:'Laguna Masters',tee:'Red',re:/laguna.*master/i,par:[4,5,4,4,3,4,5,3,4,4,5,3,4,4,5,4,3,4]}];
+const preset=c=>PRESETS.find(p=>p.re.test(c));
+const presetPars=(p,r)=>p.par.slice(r.start-1,r.start-1+r.n);
 // Archived rounds: shown only on ?archive, never on the main card. The AJM rounds have hole scores only; Warren has our notes too.
 const ARCH=/[?&]archive(=|&|$)/.test(location.search);
 const TPS=[5,4,3,4,4,5,4,3,4,5,4,3,4,4,4,4,3,4];
@@ -225,10 +229,15 @@ function onRounds(list){
   render();
 }
 async function open(id){if(pend)await flush();const r=all().find(x=>x.id===id);if(r){cur=r;sel=firstEmpty(r);delArm=false;copyTxt='';copyMsg='';render();window.scrollTo({top:0,behavior:'smooth'})}}
+function knownPars(r){
+  const p=preset(r.course);if(p)return presetPars(p,r);
+  const same=all().find(x=>x.id!==r.id&&x.course===r.course&&x.n===r.n&&x.start===r.start);return same?same.holes.map(h=>h.par):null;
+}
+function setPars(r,pars){let ch=false;r.holes.forEach((h,i)=>{if(h.par!==pars[i]){h.par=pars[i];ch=true}});return ch}
 async function create(n,start){
   if(pend)await flush();const prev=all().find(r=>r.type==='p');const id='r'+today().replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,7);
-  cur=norm({id,date:today(),course:prev?prev.course:'',tee:prev?prev.tee:'',type:'p',n,start,holes:[]});
-  const same=all().find(r=>r.id!==id&&r.course===cur.course&&r.n===n&&r.start===start);if(same)cur.holes.forEach((h,i)=>{h.par=same.holes[i].par});
+  cur=norm({id,date:today(),course:prev?prev.course:PRESETS[0].course,tee:prev?prev.tee:PRESETS[0].tee,type:'p',n,start,holes:[]});
+  const k=knownPars(cur);if(k)setPars(cur,k);
   sel=0;newOpen=false;delArm=false;copyTxt='';touch();window.scrollTo({top:0,behavior:'smooth'});
 }
 async function del(){
@@ -306,7 +315,7 @@ function render(){
   if(document.activeElement!==fD)fD.value=cur.date;if(document.activeElement!==fC)fC.value=cur.course;if(document.activeElement!==fT)fT.value=cur.tee;
   fC.placeholder=t('coursePh');fT.placeholder=t('teePh');
   $('#typeSeg').innerHTML=[['p','prac'],['t','tour']].map(([v,k])=>`<button${ro()?' disabled':''} class="${cur.type===v?'on':''}" data-act="type" data-v="${v}">${t(k)}</button>`).join('');
-  $('#courses').innerHTML=[...new Set(all().map(r=>r.course).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+  $('#courses').innerHTML=[...new Set(PRESETS.map(p=>p.course).concat(all().map(r=>r.course).filter(Boolean)))].map(c=>`<option value="${esc(c)}">`).join('');
   $('#rib').innerHTML=rib();
   const notesFocus=document.activeElement&&document.activeElement.id==='fNotes';
   $('#entry').innerHTML=entry();if(!notesFocus)$('#stats').innerHTML=statsPane();
@@ -339,7 +348,10 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{
   if(ro())return;const id=e.target.id;
   if(id==='fDate'&&/^\d{4}-\d\d-\d\d$/.test(e.target.value))cur.date=e.target.value;
-  else if(id==='fCourse')cur.course=e.target.value.slice(0,60);
+  else if(id==='fCourse'){
+    cur.course=e.target.value.slice(0,60);
+    const p=preset(cur.course);if(p&&!cur.holes.some(h=>h.s)){setPars(cur,presetPars(p,cur));if(!cur.tee)cur.tee=p.tee}
+  }
   else if(id==='fTee')cur.tee=e.target.value.slice(0,20);
   else if(id==='fNotes')cur.notes=e.target.value.slice(0,500);
   else return;
@@ -348,8 +360,9 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(ro()||e.target.id!=='fCourse')return;
   if(cur.holes.some(h=>h.s))return;
-  const same=all().find(r=>r.id!==cur.id&&r.course===cur.course&&r.n===cur.n&&r.start===cur.start);
-  if(same){cur.holes.forEach((h,i)=>{h.par=same.holes[i].par});touch()}
+  // another course whose pars we do not know: drop the pars a preset filled in, so they are not mistaken for this course's
+  const k=knownPars(cur)||(PRESETS.some(p=>presetPars(p,cur).every((v,i)=>v===cur.holes[i].par))?cur.holes.map(()=>4):null);
+  if(k&&setPars(cur,k))touch();
 });
 document.addEventListener('focusout',e=>{if(e.target.id==='fNotes')setTimeout(render,0)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pend)flush()});

@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const URL_ = process.argv[2] || 'https://kaguravicky-web.github.io/zhidan-golf/?v=f';
+const URL_ = process.argv[2] || 'https://kaguravicky-web.github.io/zhidan-golf/?v=g';
 const PORT = 9333;
 const prof = mkdtempSync(join(process.argv[3] || '/tmp', 'prof-'));
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -43,15 +43,26 @@ try {
   await load(URL_);
   await ev(`localStorage.clear()`); await load(URL_);
   const ver = await ev(`document.querySelector('.ver')?.textContent`);
-  ok('latest version loaded', /2026-12-07 f/.test(ver || ''), ver);
+  ok('latest version loaded', /2026-12-16 g/.test(ver || ''), ver);
   ok('touch device', await ev(`navigator.maxTouchPoints>0 && matchMedia('(pointer:coarse)').matches`));
   ok('empty start shows the holes picker', await ev(`!!document.querySelector('[data-act=mk][data-n="18"]')`));
 
   await tap('[data-act=mk][data-n="18"]');
   ok('18 holes starts a round', await ev(`getComputedStyle(document.querySelector('#mainp')).display!=='none' && document.querySelectorAll('#rib .hn').length===18`));
 
-  await tap('#fCourse'); await typeText('Warren');
-  await tap('#fTee'); await typeText('Gold');
+  const pars = () => ev(`[...document.querySelectorAll('#rib .blk')].map(b=>{const c=[...b.children];return c.slice(12,21).map(e=>e.textContent).join('')+'='+c[21].textContent}).join(' ')`);
+  const meta = () => ev(`document.querySelector('#fCourse').value+'|'+document.querySelector('#fTee').value`);
+  // select the whole field first: a first round now starts as Laguna Masters, Red
+  const retype = async (sel, text) => { await tap(sel); await ev(`document.querySelector(${JSON.stringify(sel)}).select()`); await typeText(text); };
+  const LAG = '454434534=36 453445434=36';
+  let pm = { pars: await pars(), meta: await meta() };
+  ok('first round starts as Laguna Masters, Red, with the card pars', pm.pars === LAG && pm.meta === 'Laguna Masters|Red', pm);
+  await retype('#fCourse', 'Warren'); await tap('#entry h2');
+  pm = await pars(); ok('another course: Laguna pars are dropped', pm === '444444444=36 444444444=36', pm);
+  await retype('#fCourse', 'laguna master'); pm = await pars();
+  ok('typing "laguna master" fills the pars', pm === LAG, pm);
+  await retype('#fCourse', 'Warren'); await tap('#entry h2');
+  await retype('#fTee', 'Gold');
   ok('course and tees typed', await ev(`[document.querySelector('#fCourse').value,document.querySelector('#fTee').value]`).then(v => v[0] === 'Warren' && v[1] === 'Gold'));
 
   const typeState = () => ev(`[...document.querySelectorAll('#typeSeg button')].map(b=>b.dataset.v+(b.classList.contains('on')?'*':'')+(b.disabled?'!':'')).join(' ')`);
@@ -110,7 +121,8 @@ try {
   await tap('[data-act=new]');
   await tap('[data-act=mk][data-st="10"]');
   const nb = await ev(`({holes:[...document.querySelectorAll('#rib .hn')].map(e=>e.textContent).join(','),course:document.querySelector('#fCourse').value,type:document.querySelector('#typeSeg .on').dataset.v})`);
-  ok('new back-nine round: holes 10-18, blank course, practice', nb.holes === '10,11,12,13,14,15,16,17,18' && nb.course === '' && nb.type === 'p', nb);
+  nb.pars = await pars();
+  ok('new back-nine round: holes 10-18, Laguna Masters back-nine pars, practice', nb.holes === '10,11,12,13,14,15,16,17,18' && nb.course === 'Laguna Masters' && nb.pars === '453445434=36' && nb.type === 'p', nb);
   await tap('#typeSeg [data-v="t"]'); await sleep(300);
   ok('Tournament also works on the new round', (await typeState()) === 'p t*');
 
