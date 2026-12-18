@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const URL_ = process.argv[2] || 'https://kaguravicky-web.github.io/zhidan-golf/?v=h';
+const URL_ = process.argv[2] || 'https://kaguravicky-web.github.io/zhidan-golf/?v=i';
 const PORT = 9333;
 const prof = mkdtempSync(join(process.argv[3] || '/tmp', 'prof-'));
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -43,7 +43,7 @@ try {
   await load(URL_);
   await ev(`localStorage.clear()`); await load(URL_);
   const ver = await ev(`document.querySelector('.ver')?.textContent`);
-  ok('latest version loaded', /2026-12-16 h/.test(ver || ''), ver);
+  ok('latest version loaded', /2026-12-18 i/.test(ver || ''), ver);
   ok('touch device', await ev(`navigator.maxTouchPoints>0 && matchMedia('(pointer:coarse)').matches`));
   ok('empty start shows the holes picker', await ev(`!!document.querySelector('[data-act=mk][data-n="18"]')`));
 
@@ -74,6 +74,9 @@ try {
   await tap('#typeSeg [data-v="t"]'); await sleep(300);
   ts = await typeState(); ok('tap Tournament again', ts === 'p t*', ts);
 
+  ok('a new round records shot by shot', (await ev(`document.querySelector('#modeSeg .on').dataset.v`)) === 'shot');
+  await tap('#modeSeg [data-v="simple"]');
+  ok('Simple brings back the strokes buttons', await ev(`!!document.querySelector('[data-act=s]') && !document.querySelector('#fLen')`));
   await tap('[data-act=par][data-v="5"]');
   await tap('[data-act=s][data-v="6"]');
   await tap('[data-act=p][data-v="2"]');
@@ -140,6 +143,80 @@ try {
   ok('archive has the Laguna Masters round (94)', /Laguna/.test(lr) && /94 \(\+22\)/.test(lr), lr);
   await tap('#back'); await sleep(2000);
   ok('back to the card keeps the Warren round', (await ev(`location.search===''&&document.querySelector('#fCourse').value`)) === 'Warren');
+
+  // ---- shot by shot and strokes gained ----
+  const key = async k => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: k === 'Enter' ? 13 : 0 }); await sleep(400); };
+  const draft = () => ev(`JSON.parse(localStorage.getItem('jgolf_draft')||'null')`);
+  await tap('[data-act=new]'); await tap('[data-act=mk][data-n="18"]');
+  const len1 = await ev(`document.querySelector('#fLen').value`);
+  ok('new round: shot by shot, Laguna hole 1 length 293 m (320 yd)', len1 === '293' && (await ev(`document.querySelector('#modeSeg .on').dataset.v`)) === 'shot', len1);
+  await retype('#fCourse', 'kranji sanctuary'); await tap('#entry h2');
+  const kr = { len: await ev(`document.querySelector('#fLen').value`), pars: await pars() };
+  ok('typing Kranji Sanctuary fills its pars and red lengths', kr.len === '243' && kr.pars === '434435445=36 544434435=36', kr);
+  await retype('#fCourse', 'Laguna Masters'); await tap('#entry h2');
+  ok('back to Laguna: 293 m again', (await ev(`document.querySelector('#fLen').value`)) === '293');
+
+  // hole 1: tee 293 → fairway 120 (typed) → green 5 → green 1 → holed = 4
+  await tap('[data-act=lie][data-v=F]');
+  ok('picking a lie puts the cursor in the distance box', (await ev(`document.activeElement.id`)) === 'fDist');
+  await typeText('120'); await tap('[data-act=addd]');
+  await tap('[data-act=lie][data-v=G]'); await tap('[data-act=addc][data-v="5"]');
+  await tap('[data-act=lie][data-v=G]'); await tap('[data-act=addc][data-v="1"]');
+  await tap('[data-act=holed]'); await sleep(300);
+  let d = await draft(); let h = d.holes[0];
+  ok('hole 1 shots give 4 strokes, 2 putts, fairway', h.s === 4 && h.p === 2 && h.pen === 0 && h.tee === 'F' && h.sh.length === 3 && h.hl, { s: h.s, p: h.p, tee: h.tee, sh: h.sh });
+  const done1 = await ev(`document.querySelector('.shr.done em')?.textContent`);
+  ok('hole 1 strokes gained vs Tour = 3.79 − 4 = −0.21', done1 === '-0.21', done1);
+  ok('ribbon shows 4 on hole 1', (await ev(`document.querySelector('.hc[data-i="0"] .sv')?.textContent`)) === '4');
+  await tap('[data-act=undo]');
+  ok('Undo reopens the hole', (await draft()).holes[0].s === 0 && !!(await ev(`document.querySelector('[data-act=holed]')`)));
+  await tap('[data-act=holed]');
+
+  // hole 2 (par 5): rough 200 → penalty → fairway 150 → bunker 20 → green 3 (Enter) → green 0.5 → holed = 7
+  await tap('[data-act=next]');
+  await tap('[data-act=lie][data-v=R]'); await typeText('200'); await key('Enter');
+  ok('Enter adds the shot', (await draft()).holes[1].sh.length === 1);
+  await tap('[data-act=pen1]');
+  ok('penalty button shows 1', /· 1/.test(await ev(`document.querySelector('[data-act=pen1]').textContent`)));
+  await tap('[data-act=lie][data-v=F]'); await tap('[data-act=addc][data-v="150"]');
+  await tap('[data-act=lie][data-v=S]'); await tap('[data-act=addc][data-v="20"]');
+  await tap('[data-act=lie][data-v=G]'); await tap('[data-act=addc][data-v="3"]');
+  await tap('[data-act=lie][data-v=G]'); await tap('[data-act=addc][data-v="0.5"]');
+  await tap('[data-act=holed]'); await sleep(300);
+  h = (await draft()).holes[1];
+  ok('hole 2: 7 strokes, 2 putts, 1 penalty, 1 bunker shot', h.s === 7 && h.p === 2 && h.pen === 1 && h.bk === 1 && h.sh[1].pn === 1, { s: h.s, p: h.p, pen: h.pen, bk: h.bk, sh: h.sh });
+  ok('the penalty shows on the shot list', /\+1 pen/.test(await ev(`document.querySelector('.shl').textContent`)));
+
+  // hole 3: out of bounds off the tee → re-tee (one tap) → fairway 60 → green 2 → holed = 5
+  await tap('[data-act=next]');
+  await tap('[data-act=pen1]'); await tap('[data-act=lie][data-v=T]');
+  await tap('[data-act=lie][data-v=F]'); await tap('[data-act=addc][data-v="50"]');
+  await tap('[data-act=lie][data-v=G]'); await tap('[data-act=addc][data-v="2"]');
+  await tap('[data-act=holed]'); await sleep(300);
+  h = (await draft()).holes[2];
+  ok('hole 3: re-tee after a penalty = 5 strokes, tee shot marked trouble', h.s === 5 && h.pen === 1 && h.sh[0].l === 'T' && h.sh[0].d === 240 && h.tee === 'X', { s: h.s, sh: h.sh, tee: h.tee });
+
+  const sgt = await ev(`[...document.querySelectorAll('.sgt tbody tr')].map(r=>[...r.children].map(c=>c.firstChild.textContent).join('|'))`);
+  ok('strokes-gained table: 4 parts + total', sgt.length === 5 && /^Tee shots/.test(sgt[0]) && /^Putting/.test(sgt[3]), sgt);
+  const head = await ev(`document.querySelector('.sgx .seg').textContent`);
+  ok('table counts 3 holes this round', /This round · 3 holes/.test(head), head);
+  const leak = await ev(`document.querySelector('.sgl').textContent`);
+  ok('a biggest-leak line is shown', /Biggest leak|at least as good/.test(leak), leak);
+  const hc0 = await ev(`document.querySelector('.hcp b').textContent`);
+  await tap('[data-act=hcp][data-d="1"]');
+  ok('handicap to compare goes 14 → 15', hc0 === '14' && (await ev(`document.querySelector('.hcp b').textContent`)) === '15');
+  await tap('[data-act=hcp][data-d="-1"]');
+  await tap('[data-act=sgs][data-v=a]');
+  ok('All rounds view', /All rounds · 3 holes/.test(await ev(`document.querySelector('.sgx .seg .on').textContent`)));
+  await ev(`navigator.clipboard.writeText=t=>{window.__c=t;return Promise.resolve()}`);
+  await tap('[data-act=copy]');
+  const cb2 = await ev(`window.__c||(document.querySelector('#stats textarea[readonly]')||{}).value||''`);
+  ok('coach copy has the shots and strokes gained', /1: T293 F120 G5 G1 ✓/.test(cb2) && /2: T428 R200 \(\+1\) F150 S20 G3 G0\.5 ✓/.test(cb2) && /Strokes gained · This round · 3 holes/.test(cb2) && /vs 14 hcp/.test(cb2), cb2.split('\n').slice(-6));
+  await tap('[data-act=lang][data-v=zh]');
+  ok('Chinese labels', /得杆/.test(await ev(`document.querySelector('.sgx h3').textContent`)) && /球道/.test(await ev(`document.querySelector('.shl').textContent`)));
+  await tap('[data-act=lang][data-v=en]');
+  await load(URL_);
+  ok('shots kept after reopening', (await ev(`JSON.parse(localStorage.getItem('jgolf_rounds')).find(r=>r.mode==='shot').holes.slice(0,3).map(h=>h.s).join()`)) === '4,7,5');
 
   await ev(`localStorage.clear()`);
 } catch (e) { results.push('ERROR ' + e.message); fails++; }

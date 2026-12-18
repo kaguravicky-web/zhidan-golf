@@ -42,7 +42,8 @@ a.newb[hidden],button.newb[hidden]{display:none}
 .sc b{font-size:clamp(52px,9vw,76px);line-height:.9}
 .sc span{font-size:26px;font-weight:700}
 .st{font-size:13px;opacity:.9;margin-top:6px}
-.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 14px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:start;gap:10px;margin:16px 0 14px}
+@media(max-width:560px){.meta .fld{grid-column:1/-1}}
 .meta label,.meta .fld{display:grid;gap:4px;font-size:13px}
 .ver{font-size:12px;color:var(--mute);margin:14px 0 0}
 .meta input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:0;border-radius:8px;background:#fff;color:#12241a;width:100%}
@@ -121,6 +122,36 @@ tr.cur{background:var(--green2)}
 .chip.t{background:var(--flag);color:#fff}
 .smp{background:var(--sand);color:#3a2f10;padding:10px 14px;border-radius:10px;margin:0 0 14px;font-size:15px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+.shl{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:7px 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.shr:last-child{border-bottom:0}
+.shr>b{font:700 20px "Barlow Condensed",sans-serif;min-width:1.3em;color:var(--mute)}
+.shr>span{flex:1}
+.shr label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.shr input{width:5.2em;font:inherit;font-size:16px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.shr em{font:700 18px "Barlow Condensed",sans-serif;font-style:normal;color:var(--mute)}
+.shr em.neg{color:var(--flag)}
+.shr em.pos{color:var(--bird)}
+.shr.done{background:var(--green2);font-weight:600}
+.pn{font-size:13px;padding:1px 8px;border-radius:999px;background:var(--flag);color:#fff;margin-right:6px;font-weight:600}
+.pane .lies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.dist{display:flex;gap:8px;align-items:center;margin:10px 0 6px}
+.dist input{width:7em;font:inherit;font-size:18px;min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.shctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.shctl button{min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.shctl .hol{background:var(--green);border-color:var(--green);color:#fff}
+.shctl .pen.on{background:var(--flag);border-color:var(--flag);color:#fff}
+.sgx{margin-top:18px;border-top:2px solid var(--green);padding-top:10px}
+.sgx h3{margin:0 0 6px}
+.sgt th,.sgt td{padding:8px 6px}
+.sgt td .note{display:block;margin:0;font-size:12px}
+.sgt tr.leak td{color:var(--flag);font-weight:600}
+.sgt tr.tot td{font-weight:700;border-bottom:0}
+.sgl{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--green2);font-weight:600}
+.sgl.bad{background:var(--flag);color:#fff}
+.hcp{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mute)}
+.hcp b{font:700 24px "Barlow Condensed",sans-serif;color:var(--ink);min-width:1.4em;text-align:center}
+.hcp button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font:700 20px "Barlow Condensed",sans-serif}
 @media(prefers-reduced-motion:no-preference){.sv.dbl{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.7)}}}
 </style>
 </head>
@@ -137,6 +168,7 @@ tr.cur{background:var(--green2)}
     <label><span data-t="course"></span><input id="fCourse" list="courses" autocomplete="off"></label>
     <label><span data-t="tees"></span><input id="fTee" autocomplete="off"></label>
     <div class="fld" role="group" aria-labelledby="typeL"><span id="typeL" data-t="type"></span><span class="seg" id="typeSeg"></span></div>
+    <div class="fld" role="group" aria-labelledby="modeL"><span id="modeL" data-t="mode"></span><span class="seg" id="modeSeg"></span></div>
   </div>
   <div class="card rib" id="rib"></div>
   <datalist id="courses"></datalist>
@@ -148,14 +180,14 @@ tr.cur{background:var(--green2)}
 <section class="hist wrap">
   <div class="hh"><h2 data-t="rounds"></h2><span class="seg"><a class="lnk" id="arch" hidden href="?archive" data-t="archLink" style="display:inline-flex;align-items:center"></a><a class="lnk" id="paper" hidden href="print.html" data-t="paper" style="display:inline-flex;align-items:center"></a></span></div>
   <div class="scroll"><table class="stack" id="hist"></table></div>
-  <p class="ver">Version 2026-12-16 h</p>
+  <p class="ver">Version 2026-12-18 i</p>
 </section>
 <script>
 {
 const L={
-zh:{title:'智澹下场记分卡',rules:'按比赛规则打：每一杆都推进洞 · 不重打 · 罚杆照算 · 从比赛梯台开球',date:'日期',course:'球场',tees:'梯台',type:'类型',prac:'练习',tour:'比赛',notes:'备注',newRound:'新一轮',nine:'9 洞',eighteen:'18 洞',front:'9 洞 · 前九 1–9',back:'9 洞 · 后九 10–18',newHow:'记几洞？',cancel:'取消',hole:'第 {0} 洞',par:'标准杆',strokes:'杆数',putts:'推杆',pen:'罚杆',bk:'沙坑里打了几杆',ch:'果岭边切 / 劈（30 米内）',teeShot:'开球',fw:'球道',left:'左',right:'右',trouble:'麻烦',par3:'三杆洞不记开球',clear:'清空这一洞',prev:'上一洞',next:'下一洞',gir:'标准杆上果岭',ud:'救回帕',three:'三推',big:'大洞（双柏忌以上）',stats:'本轮统计',played:'已记 {0} 洞',puttsPer:'推杆（每洞）',oneP:'一推',fwHit:'球道命中',girHit:'标准杆上果岭',udHit:'救帕（没上果岭仍打帕）',pens:'罚杆',bks:'沙坑杆',chs:'切 / 劈',bigs:'大洞',bigWhere:'大洞丢在哪里',noBig:'这一轮没有大洞',parAvg:'三 / 四 / 五杆洞平均',copy:'复制给教练',copied:'已复制，可以贴到微信或这里',copyFail:'复制不了，请长按下面的文字复制',rounds:'历史记录',colDate:'日期',colCourse:'球场',colType:'类型',colScore:'杆数',colPutt:'推杆/洞',colUd:'救帕',colBig:'大洞',del:'删除这一轮',delConfirm:'再点一次确认删除',sampleNote:'这是示例，不是智澹的成绩。点"新一轮"开始记录，保存第一轮后示例就消失。',st_loading:'正在连接…',st_slow:'云端连接慢，显示的可能不是最新',st_synced:'已连接云端',st_saved:'已保存到云端',st_saving:'保存中…',st_retry:'保存失败，正在重试…',st_local:'只保存在这台设备上',st_ro:'只能查看，不能修改',st_quota:'存储满了，请删掉旧的几轮',st_offline:'连不上云端',rPen:'罚杆',rBk:'沙坑',rCh:'果岭边多切',r3p:'三推',rOther:'其他',out:'前九',in:'后九',tot:'合计',rowHole:'洞',rowPar:'标准杆',rowScore:'杆数',rowPutt:'推杆',coursePh:'例：Laguna Masters',teePh:'例：红梯',notesPh:'天气、状态、记得的好球坏球',sample:'示例',holeN:'{0} 号洞',cnt:'{0} 杆（标准杆 {1}）',paper:'打印纸质记分卡',archive:'存档',st_arch:'存档 · 只能查看',backCard:'回到记分卡',archLink:'以前的成绩（存档）',noRounds:'还没有记录。点「新一轮」开始。',archNote:'这是存档，只能看，不能改。要记新的一轮，点最上面的「回到记分卡」。'},
-en:{title:'Jidam round card',rules:'Tournament rules: hole out every putt · no mulligans · count every penalty · play the tournament tees',date:'Date',course:'Course',tees:'Tees',type:'Type',prac:'Practice',tour:'Tournament',notes:'Notes',newRound:'New round',nine:'9 holes',eighteen:'18 holes',front:'9 holes · front 1–9',back:'9 holes · back 10–18',newHow:'How many holes?',cancel:'Cancel',hole:'Hole {0}',par:'Par',strokes:'Strokes',putts:'Putts',pen:'Penalty strokes',bk:'Shots from bunkers',ch:'Chips & pitches (inside 30 m)',teeShot:'Tee shot',fw:'Fairway',left:'Left',right:'Right',trouble:'Trouble',par3:'Par 3: no tee shot record',clear:'Clear this hole',prev:'Previous',next:'Next hole',gir:'Green in regulation',ud:'Up & down',three:'3-putt',big:'Double bogey or worse',stats:'Round stats',played:'{0} holes in',puttsPer:'Putts (per hole)',oneP:'1-putts',fwHit:'Fairways',girHit:'Greens in regulation',udHit:'Up & downs (par after missing the green)',pens:'Penalties',bks:'Bunker shots',chs:'Chips & pitches',bigs:'Big holes',bigWhere:'Where the big holes came from',noBig:'No double bogeys this round',parAvg:'Par 3 / 4 / 5 average',copy:'Copy for the coach',copied:'Copied. Paste it into a chat',copyFail:'Copy is blocked here. Press and hold the text below',rounds:'Rounds',colDate:'Date',colCourse:'Course',colType:'Type',colScore:'Score',colPutt:'Putts/hole',colUd:'Up & down',colBig:'Big holes',del:'Delete this round',delConfirm:'Tap again to delete',sampleNote:'This is a sample, not Jidam\'s scores. Tap "New round" to start; the sample disappears once you save your first round.',st_loading:'Connecting…',st_slow:'Cloud is slow; this may not be the latest',st_synced:'Connected to the cloud',st_saved:'Saved to the cloud',st_saving:'Saving…',st_retry:'Save failed, retrying…',st_local:'Saved on this device only',st_ro:'View only',st_quota:'Storage is full; delete some old rounds',st_offline:'Cannot reach the cloud',rPen:'Penalty',rBk:'Bunker',rCh:'Extra chips',r3p:'3-putt',rOther:'Other',out:'Out',in:'In',tot:'Total',rowHole:'Hole',rowPar:'Par',rowScore:'Score',rowPutt:'Putts',coursePh:'e.g. Laguna Masters',teePh:'e.g. Red',notesPh:'Weather, mood, shots he remembers',sample:'Sample',holeN:'Hole {0}',cnt:'{0} strokes (par {1})',paper:'Printable paper card',archive:'Archive',st_arch:'Archive · view only',backCard:'Back to the card',archLink:'Past rounds (archive)',noRounds:'No rounds yet. Tap "New round" to start.',archNote:'This is the archive: view only. To record a new round, tap "Back to the card" at the top.'},
-ko:{title:'지담 라운드 기록',rules:'대회 규칙대로: 모든 퍼트 홀아웃 · 멀리건 없음 · 벌타 모두 기록 · 대회 티에서 플레이',date:'날짜',course:'코스',tees:'티',type:'구분',prac:'연습',tour:'대회',notes:'메모',newRound:'새 라운드',nine:'9홀',eighteen:'18홀',front:'9홀 · 전반 1–9',back:'9홀 · 후반 10–18',newHow:'몇 홀을 기록할까요?',cancel:'취소',hole:'{0}번 홀',par:'파',strokes:'타수',putts:'퍼트',pen:'벌타',bk:'벙커에서 친 샷',ch:'칩·피치 (30m 이내)',teeShot:'티샷',fw:'페어웨이',left:'왼쪽',right:'오른쪽',trouble:'트러블',par3:'파3 홀은 티샷 기록 안 함',clear:'이 홀 지우기',prev:'이전 홀',next:'다음 홀',gir:'파온',ud:'업앤다운',three:'3퍼트',big:'더블보기 이상',stats:'라운드 통계',played:'{0}개 홀 입력',puttsPer:'퍼트 (홀당)',oneP:'1퍼트',fwHit:'페어웨이 안착',girHit:'파온',udHit:'업앤다운 (그린을 놓치고 파)',pens:'벌타',bks:'벙커샷',chs:'칩·피치',bigs:'큰 실수 홀',bigWhere:'큰 실수가 나온 이유',noBig:'더블보기 이상 없음',parAvg:'파3 / 파4 / 파5 평균',copy:'코치에게 보낼 요약 복사',copied:'복사됨. 채팅에 붙여 넣으세요',copyFail:'여기서는 복사가 막혀 있습니다. 아래 글을 길게 눌러 복사하세요',rounds:'라운드 기록',colDate:'날짜',colCourse:'코스',colType:'구분',colScore:'스코어',colPutt:'퍼트/홀',colUd:'업앤다운',colBig:'큰 실수',del:'이 라운드 삭제',delConfirm:'한 번 더 누르면 삭제',sampleNote:'예시입니다. 지담의 기록이 아닙니다. "새 라운드"를 누르면 기록을 시작하고, 첫 라운드를 저장하면 예시는 사라집니다.',st_loading:'연결 중…',st_slow:'클라우드 연결이 느립니다. 최신이 아닐 수 있습니다',st_synced:'클라우드 연결됨',st_saved:'클라우드에 저장됨',st_saving:'저장 중…',st_retry:'저장 실패, 다시 시도 중…',st_local:'이 기기에만 저장됨',st_ro:'보기 전용',st_quota:'저장 공간이 가득 찼습니다. 오래된 라운드를 지우세요',st_offline:'클라우드에 연결할 수 없습니다',rPen:'벌타',rBk:'벙커',rCh:'칩 실수',r3p:'3퍼트',rOther:'기타',out:'전반',in:'후반',tot:'합계',rowHole:'홀',rowPar:'파',rowScore:'타수',rowPutt:'퍼트',coursePh:'예: Laguna Masters',teePh:'예: 레드',notesPh:'날씨, 컨디션, 기억나는 샷',sample:'예시',holeN:'{0}번 홀',cnt:'{0}타 (파 {1})',paper:'종이 기록지 인쇄',archive:'보관함',st_arch:'보관 기록 · 보기 전용',backCard:'기록지로 돌아가기',archLink:'지난 라운드 (보관함)',noRounds:'아직 기록이 없습니다. "새 라운드"를 눌러 시작하세요.',archNote:'보관함입니다. 보기만 가능합니다. 새 라운드는 맨 위의 "기록지로 돌아가기"를 누르세요.'}};
+zh:{title:'智澹下场记分卡',rules:'按比赛规则打：每一杆都推进洞 · 不重打 · 罚杆照算 · 从比赛梯台开球',date:'日期',course:'球场',tees:'梯台',type:'类型',prac:'练习',tour:'比赛',notes:'备注',newRound:'新一轮',nine:'9 洞',eighteen:'18 洞',front:'9 洞 · 前九 1–9',back:'9 洞 · 后九 10–18',newHow:'记几洞？',cancel:'取消',hole:'第 {0} 洞',par:'标准杆',strokes:'杆数',putts:'推杆',pen:'罚杆',bk:'沙坑里打了几杆',ch:'果岭边切 / 劈（30 米内）',teeShot:'开球',fw:'球道',left:'左',right:'右',trouble:'麻烦',par3:'三杆洞不记开球',clear:'清空这一洞',prev:'上一洞',next:'下一洞',gir:'标准杆上果岭',ud:'救回帕',three:'三推',big:'大洞（双柏忌以上）',stats:'本轮统计',played:'已记 {0} 洞',puttsPer:'推杆（每洞）',oneP:'一推',fwHit:'球道命中',girHit:'标准杆上果岭',udHit:'救帕（没上果岭仍打帕）',pens:'罚杆',bks:'沙坑杆',chs:'切 / 劈',bigs:'大洞',bigWhere:'大洞丢在哪里',noBig:'这一轮没有大洞',parAvg:'三 / 四 / 五杆洞平均',copy:'复制给教练',copied:'已复制，可以贴到微信或这里',copyFail:'复制不了，请长按下面的文字复制',rounds:'历史记录',colDate:'日期',colCourse:'球场',colType:'类型',colScore:'杆数',colPutt:'推杆/洞',colUd:'救帕',colBig:'大洞',del:'删除这一轮',delConfirm:'再点一次确认删除',sampleNote:'这是示例，不是智澹的成绩。点"新一轮"开始记录，保存第一轮后示例就消失。',st_loading:'正在连接…',st_slow:'云端连接慢，显示的可能不是最新',st_synced:'已连接云端',st_saved:'已保存到云端',st_saving:'保存中…',st_retry:'保存失败，正在重试…',st_local:'只保存在这台设备上',st_ro:'只能查看，不能修改',st_quota:'存储满了，请删掉旧的几轮',st_offline:'连不上云端',rPen:'罚杆',rBk:'沙坑',rCh:'果岭边多切',r3p:'三推',rOther:'其他',out:'前九',in:'后九',tot:'合计',rowHole:'洞',rowPar:'标准杆',rowScore:'杆数',rowPutt:'推杆',coursePh:'例：Laguna Masters',teePh:'例：红梯',notesPh:'天气、状态、记得的好球坏球',sample:'示例',holeN:'{0} 号洞',cnt:'{0} 杆（标准杆 {1}）',paper:'打印纸质记分卡',archive:'存档',st_arch:'存档 · 只能查看',backCard:'回到记分卡',archLink:'以前的成绩（存档）',noRounds:'还没有记录。点「新一轮」开始。',archNote:'这是存档，只能看，不能改。要记新的一轮，点最上面的「回到记分卡」。',mode:'记录方式',simple:'简单',shot:'每一杆',len:'洞长',lieT:'发球台',lieF:'球道',lieR:'长草',lieS:'沙坑',lieX:'障碍',lieG:'果岭',from:'第 {0} 杆从哪里打？',add:'记下',distPh:'米',penBtn:'罚杆 +1',holed:'进洞',undo:'撤销',penN:'罚 {0}',holedIn:'进洞 · {0} 杆',distHint:'离洞距离，大概就行（±10 米）。果岭上一大步约 1 米。障碍 = 树下、只能往外救、挥不开杆。',needLen:'填上洞长（米）才能算得杆。',sgTitle:'得杆（Strokes gained）',sgThis:'本轮 · {0} 洞',sgAll:'全部 · {0} 洞',sgTour:'对比美巡',sgVs:'对比差点 {0}',c_ott:'开球（四、五杆洞）',c_app:'攻果岭（27 米外）',c_arg:'果岭边（27 米内）',c_putt:'推杆',c_tot:'合计',sgN:'{0} 杆',sgNp:'{0} 洞',leak:'最大漏洞：{0}。同样的位置，每轮比一般差点 {2} 的球友多丢 {1} 杆。',noLeak:'每一部分都不比一般差点 {0} 的球友差（同样的位置）。',hcpL:'对比差点',sgSmall:'目前只有 {0} 洞，一个大洞就能让某一行大变。先当作初步参考。',sgHow:'按 18 洞折算。「对比美巡」= 和美巡赛平均球员从同样位置打相比（Broadie，美巡赛 ShotLink 2003–2010），几乎总是负数。「对比差点」= 和该差点的一般球友相比（Broadie 业余数据，成人梯台，属估算）。正数更好，负数更差。',sgNone:'每一杆都记下来，就能看到杆丢在哪里。'},
+en:{title:'Jidam round card',rules:'Tournament rules: hole out every putt · no mulligans · count every penalty · play the tournament tees',date:'Date',course:'Course',tees:'Tees',type:'Type',prac:'Practice',tour:'Tournament',notes:'Notes',newRound:'New round',nine:'9 holes',eighteen:'18 holes',front:'9 holes · front 1–9',back:'9 holes · back 10–18',newHow:'How many holes?',cancel:'Cancel',hole:'Hole {0}',par:'Par',strokes:'Strokes',putts:'Putts',pen:'Penalty strokes',bk:'Shots from bunkers',ch:'Chips & pitches (inside 30 m)',teeShot:'Tee shot',fw:'Fairway',left:'Left',right:'Right',trouble:'Trouble',par3:'Par 3: no tee shot record',clear:'Clear this hole',prev:'Previous',next:'Next hole',gir:'Green in regulation',ud:'Up & down',three:'3-putt',big:'Double bogey or worse',stats:'Round stats',played:'{0} holes in',puttsPer:'Putts (per hole)',oneP:'1-putts',fwHit:'Fairways',girHit:'Greens in regulation',udHit:'Up & downs (par after missing the green)',pens:'Penalties',bks:'Bunker shots',chs:'Chips & pitches',bigs:'Big holes',bigWhere:'Where the big holes came from',noBig:'No double bogeys this round',parAvg:'Par 3 / 4 / 5 average',copy:'Copy for the coach',copied:'Copied. Paste it into a chat',copyFail:'Copy is blocked here. Press and hold the text below',rounds:'Rounds',colDate:'Date',colCourse:'Course',colType:'Type',colScore:'Score',colPutt:'Putts/hole',colUd:'Up & down',colBig:'Big holes',del:'Delete this round',delConfirm:'Tap again to delete',sampleNote:'This is a sample, not Jidam\'s scores. Tap "New round" to start; the sample disappears once you save your first round.',st_loading:'Connecting…',st_slow:'Cloud is slow; this may not be the latest',st_synced:'Connected to the cloud',st_saved:'Saved to the cloud',st_saving:'Saving…',st_retry:'Save failed, retrying…',st_local:'Saved on this device only',st_ro:'View only',st_quota:'Storage is full; delete some old rounds',st_offline:'Cannot reach the cloud',rPen:'Penalty',rBk:'Bunker',rCh:'Extra chips',r3p:'3-putt',rOther:'Other',out:'Out',in:'In',tot:'Total',rowHole:'Hole',rowPar:'Par',rowScore:'Score',rowPutt:'Putts',coursePh:'e.g. Laguna Masters',teePh:'e.g. Red',notesPh:'Weather, mood, shots he remembers',sample:'Sample',holeN:'Hole {0}',cnt:'{0} strokes (par {1})',paper:'Printable paper card',archive:'Archive',st_arch:'Archive · view only',backCard:'Back to the card',archLink:'Past rounds (archive)',noRounds:'No rounds yet. Tap "New round" to start.',archNote:'This is the archive: view only. To record a new round, tap "Back to the card" at the top.',mode:'Entry',simple:'Simple',shot:'Shot by shot',len:'Length',lieT:'Tee',lieF:'Fairway',lieR:'Rough',lieS:'Bunker',lieX:'Trouble',lieG:'Green',from:'Where is shot {0} from?',add:'Add',distPh:'metres',penBtn:'Penalty +1',holed:'Holed',undo:'Undo',penN:'+{0} pen',holedIn:'Holed · {0} strokes',distHint:'Distance to the hole; rough is fine (±10 m). On the green one big step ≈ 1 m. Trouble = under trees, a punch-out, no clear swing.',needLen:'Type the hole length (metres) to see strokes gained.',sgTitle:'Strokes gained',sgThis:'This round · {0} holes',sgAll:'All rounds · {0} holes',sgTour:'vs Tour',sgVs:'vs {0} hcp',c_ott:'Tee shots (par 4–5)',c_app:'Approach (over 27 m)',c_arg:'Around the green (27 m in)',c_putt:'Putting',c_tot:'Total',sgN:'{0} shots',sgNp:'{0} holes',leak:'Biggest leak: {0}. From the same spots he loses {1} strokes a round more than a typical {2}-handicap golfer.',noLeak:'Every part is at least as good as a typical {0}-handicap golfer from the same spots.',hcpL:'Compare with handicap',sgSmall:'Only {0} holes so far: one big hole can swing a line. Read it as a first look.',sgHow:'Per 18 holes. vs Tour = against the average PGA Tour player from the same spots (Broadie, PGA Tour ShotLink 2003–2010), so almost always negative. vs hcp = against a typical golfer of that handicap (Broadie\'s amateur data, adult tees; an estimate). + better, − worse.',sgNone:'Record holes shot by shot to see where the strokes go.'},
+ko:{title:'지담 라운드 기록',rules:'대회 규칙대로: 모든 퍼트 홀아웃 · 멀리건 없음 · 벌타 모두 기록 · 대회 티에서 플레이',date:'날짜',course:'코스',tees:'티',type:'구분',prac:'연습',tour:'대회',notes:'메모',newRound:'새 라운드',nine:'9홀',eighteen:'18홀',front:'9홀 · 전반 1–9',back:'9홀 · 후반 10–18',newHow:'몇 홀을 기록할까요?',cancel:'취소',hole:'{0}번 홀',par:'파',strokes:'타수',putts:'퍼트',pen:'벌타',bk:'벙커에서 친 샷',ch:'칩·피치 (30m 이내)',teeShot:'티샷',fw:'페어웨이',left:'왼쪽',right:'오른쪽',trouble:'트러블',par3:'파3 홀은 티샷 기록 안 함',clear:'이 홀 지우기',prev:'이전 홀',next:'다음 홀',gir:'파온',ud:'업앤다운',three:'3퍼트',big:'더블보기 이상',stats:'라운드 통계',played:'{0}개 홀 입력',puttsPer:'퍼트 (홀당)',oneP:'1퍼트',fwHit:'페어웨이 안착',girHit:'파온',udHit:'업앤다운 (그린을 놓치고 파)',pens:'벌타',bks:'벙커샷',chs:'칩·피치',bigs:'큰 실수 홀',bigWhere:'큰 실수가 나온 이유',noBig:'더블보기 이상 없음',parAvg:'파3 / 파4 / 파5 평균',copy:'코치에게 보낼 요약 복사',copied:'복사됨. 채팅에 붙여 넣으세요',copyFail:'여기서는 복사가 막혀 있습니다. 아래 글을 길게 눌러 복사하세요',rounds:'라운드 기록',colDate:'날짜',colCourse:'코스',colType:'구분',colScore:'스코어',colPutt:'퍼트/홀',colUd:'업앤다운',colBig:'큰 실수',del:'이 라운드 삭제',delConfirm:'한 번 더 누르면 삭제',sampleNote:'예시입니다. 지담의 기록이 아닙니다. "새 라운드"를 누르면 기록을 시작하고, 첫 라운드를 저장하면 예시는 사라집니다.',st_loading:'연결 중…',st_slow:'클라우드 연결이 느립니다. 최신이 아닐 수 있습니다',st_synced:'클라우드 연결됨',st_saved:'클라우드에 저장됨',st_saving:'저장 중…',st_retry:'저장 실패, 다시 시도 중…',st_local:'이 기기에만 저장됨',st_ro:'보기 전용',st_quota:'저장 공간이 가득 찼습니다. 오래된 라운드를 지우세요',st_offline:'클라우드에 연결할 수 없습니다',rPen:'벌타',rBk:'벙커',rCh:'칩 실수',r3p:'3퍼트',rOther:'기타',out:'전반',in:'후반',tot:'합계',rowHole:'홀',rowPar:'파',rowScore:'타수',rowPutt:'퍼트',coursePh:'예: Laguna Masters',teePh:'예: 레드',notesPh:'날씨, 컨디션, 기억나는 샷',sample:'예시',holeN:'{0}번 홀',cnt:'{0}타 (파 {1})',paper:'종이 기록지 인쇄',archive:'보관함',st_arch:'보관 기록 · 보기 전용',backCard:'기록지로 돌아가기',archLink:'지난 라운드 (보관함)',noRounds:'아직 기록이 없습니다. "새 라운드"를 눌러 시작하세요.',archNote:'보관함입니다. 보기만 가능합니다. 새 라운드는 맨 위의 "기록지로 돌아가기"를 누르세요.',mode:'입력 방식',simple:'간단히',shot:'샷마다',len:'홀 길이',lieT:'티',lieF:'페어웨이',lieR:'러프',lieS:'벙커',lieX:'트러블',lieG:'그린',from:'{0}번째 샷은 어디서?',add:'추가',distPh:'미터',penBtn:'벌타 +1',holed:'홀인',undo:'취소',penN:'벌타 {0}',holedIn:'홀인 · {0}타',distHint:'홀까지 거리, 대략이면 됩니다 (±10m). 그린에서는 큰 걸음 하나 ≈ 1m. 트러블 = 나무 밑, 레이아웃만 가능, 스윙이 어려운 곳.',needLen:'홀 길이(미터)를 입력해야 스트로크 게인드가 계산됩니다.',sgTitle:'스트로크 게인드',sgThis:'이번 라운드 · {0}홀',sgAll:'전체 · {0}홀',sgTour:'투어 대비',sgVs:'핸디 {0} 대비',c_ott:'티샷 (파4·5)',c_app:'어프로치 (27m 이상)',c_arg:'그린 주변 (27m 이내)',c_putt:'퍼팅',c_tot:'합계',sgN:'{0}샷',sgNp:'{0}홀',leak:'가장 큰 손실: {0}. 같은 위치에서 핸디 {2} 평균 골퍼보다 라운드당 {1}타 더 잃습니다.',noLeak:'모든 부분이 같은 위치의 핸디 {0} 평균 골퍼 이상입니다.',hcpL:'비교할 핸디캡',sgSmall:'아직 {0}홀뿐입니다. 큰 실수 한 홀로 한 줄이 크게 바뀔 수 있으니 참고용으로 보세요.',sgHow:'18홀 기준. 투어 대비 = 같은 위치에서 PGA 투어 평균 선수와 비교 (Broadie, PGA 투어 ShotLink 2003–2010), 거의 항상 마이너스. 핸디 대비 = 그 핸디캡의 평균 골퍼와 비교 (Broadie 아마추어 데이터, 성인 티 기준 추정치). + 더 좋음, − 더 나쁨.',sgNone:'샷마다 기록하면 타수를 어디서 잃는지 보입니다.'}};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k){try{return JSON.parse(localStorage.getItem('jgolf_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('jgolf_'+k,JSON.stringify(v))}catch(e){}}};
@@ -164,17 +196,21 @@ const t=(k,...a)=>{let s=L[lang][k]??L.en[k]??k;a.forEach((v,i)=>{s=s.replace('{
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const int=v=>{const n=Math.round(Number(v));return Number.isFinite(n)&&n>0?Math.min(n,30):0};
 const sgn=d=>d>0?'+'+d:d===0?'E':String(d);
+const num=(v,mx)=>{const n=Math.round(Number(v)*10)/10;return Number.isFinite(n)&&n>0?Math.min(n,mx):0};
+const lieOf=v=>typeof v==='string'&&v.length===1&&'TFRSXG'.includes(v)?v:'F';
 function norm(r){
   const n=r.n===9?9:18,src=Array.isArray(r.holes)?r.holes:[];
-  const holes=Array.from({length:n},(_,i)=>{const h=src[i]||{};return{par:[3,4,5].includes(+h.par)?+h.par:4,s:int(h.s),p:h.p===null||h.p===undefined||h.p===''?null:Math.min(int(h.p),9),pen:int(h.pen),bk:int(h.bk),ch:int(h.ch),tee:['F','L','R','X'].includes(h.tee)?h.tee:''}});
-  return{id:String(r.id||''),date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:today(),course:String(r.course||'').slice(0,60),tee:String(r.tee||'').slice(0,20),type:r.type==='t'?'t':'p',n,start:n===9&&+r.start===10?10:1,holes,notes:String(r.notes||'').slice(0,500),updated:Number(r.updated)||0,sample:!!r.sample};
+  const holes=Array.from({length:n},(_,i)=>{const h=src[i]||{};return{par:[3,4,5].includes(+h.par)?+h.par:4,s:int(h.s),p:h.p===null||h.p===undefined||h.p===''?null:Math.min(int(h.p),9),pen:int(h.pen),bk:int(h.bk),ch:int(h.ch),tee:['F','L','R','X'].includes(h.tee)?h.tee:'',len:Math.round(num(h.len,800)),sh:(Array.isArray(h.sh)?h.sh:[]).slice(0,25).map(q=>({l:lieOf(q&&q.l),d:num(q&&q.d,800),pn:Math.min(int(q&&q.pn),3)})),hl:!!h.hl,xp:Math.min(int(h.xp),3)}});
+  return{id:String(r.id||''),date:/^\d{4}-\d\d-\d\d$/.test(r.date)?r.date:today(),course:String(r.course||'').slice(0,60),tee:String(r.tee||'').slice(0,20),type:r.type==='t'?'t':'p',n,start:n===9&&+r.start===10?10:1,holes,mode:r.mode==='shot'?'shot':'simple',notes:String(r.notes||'').slice(0,500),updated:Number(r.updated)||0,sample:!!r.sample};
 }
 function sample(){
   const P=[4,4,3,5,4,4,3,5,4],S=[[5,2,0,0,1,'F'],[4,2,0,0,0,'F'],[3,1,0,0,1,''],[7,3,0,0,1,'L'],[7,2,1,1,1,'R'],[5,2,0,0,1,'F'],[3,2,0,0,0,''],[6,2,0,0,1,'F'],[6,2,0,0,2,'X']];
   return norm({id:'sample',sample:true,date:today(),course:'Laguna Masters',tee:'Red',type:'p',n:9,start:1,holes:P.map((par,i)=>({par,s:S[i][0],p:S[i][1],pen:S[i][2],bk:S[i][3],ch:S[i][4],tee:S[i][5]}))});
 }
 // Courses with known pars, filled in automatically. Laguna Masters: from the printed club card (one par row for every tee; 36 + 36 = 72).
-const PRESETS=[{course:'Laguna Masters',tee:'Red',re:/laguna.*master/i,par:[4,5,4,4,3,4,5,3,4,4,5,3,4,4,5,4,3,4]}];
+// Hole lengths are the red tees, in metres (Laguna from the card's yards; Kranji Sanctuary from nsrcc.com.sg).
+const PRESETS=[{course:'Laguna Masters',tee:'Red',re:/laguna.*master/i,par:[4,5,4,4,3,4,5,3,4,4,5,3,4,4,5,4,3,4],len:[320,468,262,313,122,307,503,112,299,336,448,117,299,353,435,347,113,334].map(y=>Math.round(y*0.9144))},
+ {course:'Kranji Sanctuary',tee:'Red',re:/sanctuary|kranji(?!.*mangrove)/i,par:[4,3,4,4,3,5,4,4,5,5,4,4,4,3,4,4,3,5],len:[243,97,328,207,72,409,321,298,468,453,311,220,270,101,330,361,137,420]}];
 const preset=c=>PRESETS.find(p=>p.re.test(c));
 const presetPars=(p,r)=>p.par.slice(r.start-1,r.start-1+r.n);
 // Archived rounds: shown only on ?archive, never on the main card. The AJM rounds have hole scores only; Warren has our notes too.
@@ -196,6 +232,47 @@ function hx(h){
   if(big){if(h.pen)why.push('rPen');if(h.bk)why.push('rBk');if(h.ch>=2)why.push('rCh');if(p!==null&&p>=3)why.push('r3p');if(!why.length)why.push('rOther')}
   return{d,gir,ud,big,why,three:p!==null&&p>=3};
 }
+// Strokes gained. Baseline = the average PGA Tour player: Broadie (2011) "Assessing Golfer Performance on the PGA TOUR", Table 9
+// (about 8 million ShotLink shots, 2003-2010); putting curve anchored to his 16 ft = 1.80. Handicap levels: Broadie's Golfmetrics
+// amateur data, strokes per round vs scratch, and the Tour's edge on scratch (Every Shot Counts, 2014). Numbers and the way a level
+// is spread over shots follow shottogolf/strokes-gained data/baseline.json (MIT). Categories as on the PGA Tour.
+const SGB={gy:[10,20,30,40,50,60,70,80,90,100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500,520,540,560,580,600],
+ F:[2.18,2.4,2.52,2.6,2.66,2.7,2.72,2.75,2.77,2.8,2.85,2.91,2.98,3.08,3.19,3.32,3.45,3.58,3.69,3.78,3.84,3.88,3.95,4.03,4.11,4.19,4.27,4.34,4.42,4.5,4.58,4.66,4.74,4.82,4.89],
+ R:[2.34,2.59,2.7,2.78,2.87,2.91,2.93,2.96,2.99,3.02,3.08,3.15,3.23,3.31,3.42,3.53,3.64,3.74,3.83,3.9,3.95,4.02,4.11,4.21,4.3,4.4,4.49,4.58,4.68,4.77,4.87,4.96,5.06,5.15,5.25],
+ S:[2.43,2.53,2.66,2.82,2.92,3.15,3.21,3.24,3.24,3.23,3.21,3.22,3.28,3.4,3.55,3.7,3.84,3.93,4,4.04,4.12,4.26,4.41,4.55,4.69,4.83,4.97,5.11,5.25,5.4,5.54,5.68,5.82,5.96,6.1],
+ X:[3.45,3.51,3.57,3.71,3.79,3.83,3.84,3.84,3.82,3.8,3.78,3.8,3.81,3.82,3.87,3.92,3.97,4.03,4.1,4.2,4.31,4.44,4.56,4.66,4.75,4.84,4.94,5.03,5.13,5.22,5.32,5.41,5.51,5.6,5.7],
+ ty:[100,120,140,160,180,200,220,240,260,280,300,320,340,360,380,400,420,440,460,480,500,520,540,560,580,600],
+ T:[2.92,2.99,2.97,2.99,3.05,3.12,3.17,3.25,3.45,3.65,3.71,3.79,3.86,3.92,3.96,3.99,4.02,4.08,4.17,4.28,4.41,4.54,4.65,4.74,4.79,4.82],
+ pf:[1,2,3,4,5,6,7,8,9,10,15,20,30,40,50,60,90],G:[1.001,1.009,1.04,1.13,1.23,1.34,1.42,1.5,1.56,1.61,1.78,1.87,1.98,2.06,2.13,2.2,2.4]};
+const SGL={h:[0,5,17,30],long:[0,-2.2,-9.3,-17.5],short:[0,-0.8,-3.4,-7.3],sand:[0,-0.2,-0.6,-1.1],putt:[0,-0.8,-2.3,-5.1],tour:{long:3.7,short:0.9,sand:0.15,putt:0.65},n:{ott:14,app:24,arg:8,putt:18}};
+const CATS=['ott','app','arg','putt'],YD=1.0936133,FT=3.2808399;
+const ip=(x,xs,ys)=>{const k=xs.length-1;if(x<=xs[0])return ys[0];if(x>=xs[k])return ys[k];let i=1;while(xs[i]<x)i++;return ys[i-1]+(ys[i]-ys[i-1])*(x-xs[i-1])/(xs[i]-xs[i-1])};
+// expected strokes to hole out; a tee under 100 yards reads as fairway
+const xps=q=>{const y=q.d*YD;if(q.l==='G')return ip(q.d*FT,SGB.pf,SGB.G);if(q.l==='T')return y<100?ip(y,SGB.gy,SGB.F):ip(y,SGB.ty,SGB.T);return ip(y,SGB.gy,SGB[q.l])};
+const catOf=(q,par)=>q.l==='G'?'putt':q.l==='T'&&par>=4?'ott':q.d*YD<=30?'arg':'app';
+const posOf=h=>[{l:'T',d:h.len,pn:0},...h.sh];
+const shotHole=h=>!!(h.len||h.sh.length||h.hl);
+// strokes gained of every shot of a hole recorded shot by shot and holed; penalty strokes count against the shot that caused them
+function holeSG(h){
+  if(!h.hl||!h.len||h.sh.some(q=>!q.d))return null;
+  const P=posOf(h);return P.map((q,i)=>{const nx=P[i+1];return{c:catOf(q,h.par),sg:xps(q)-(nx?xps(nx)+nx.pn:h.xp)-1}});
+}
+function sgAgg(list){
+  const o={holes:0,c:{}};CATS.forEach(c=>{o.c[c]={sg:0,n:0}});
+  list.forEach(r=>r.holes.forEach(h=>{const g=holeSG(h);if(!g)return;o.holes++;let pt=false;g.forEach(x=>{o.c[x.c].sg+=x.sg;if(x.c==='putt')pt=true;else o.c[x.c].n++});if(pt)o.c.putt.n++}));
+  return o;
+}
+// a typical golfer of handicap H against the Tour, per shot (putting: per putted hole)
+function typ(c,H){const lv=k=>ip(H,SGL.h,SGL[k])-SGL.tour[k];if(c==='putt')return lv('putt')/SGL.n.putt;if(c==='arg')return(lv('short')+lv('sand'))/SGL.n.arg;return lv('long')/(SGL.n.ott+SGL.n.app)}
+// strokes, putts, penalties, bunker shots and chips follow from the shots
+function derive(h){
+  if(!shotHole(h))return;const P=posOf(h);
+  h.pen=P.reduce((a,q)=>a+q.pn,0)+h.xp;h.bk=P.filter(q=>q.l==='S').length;h.ch=P.filter((q,i)=>i>0&&q.l!=='G'&&q.l!=='S'&&q.d&&q.d<=30).length;
+  if(h.hl){h.s=P.length+h.pen;h.p=P.filter(q=>q.l==='G').length}else{h.s=0;h.p=null}
+  const f=h.sh[0];if(h.par>=4&&f){if(f.l==='F')h.tee='F';else if(f.l==='X'||f.pn)h.tee='X';else if(h.tee==='F'||h.tee==='X')h.tee=''}
+}
+const f1=v=>(v>0.049?'+':'')+v.toFixed(1),f2=v=>(v>0.0049?'+':'')+v.toFixed(2);
+const fd=q=>q.l==='G'?`${q.d} m`:`${Math.round(q.d)} m`;
 function stats(r){
   const o={n:0,s:0,par:0,p:0,pn:0,one:0,three:0,fw:0,fwa:0,gir:0,gira:0,ud:0,uda:0,pen:0,bk:0,ch:0,big:[],bp:{3:[0,0],4:[0,0],5:[0,0]}};
   r.holes.forEach((h,i)=>{const x=hx(h);if(!x)return;o.n++;o.s+=h.s;o.par+=h.par;o.pen+=h.pen;o.bk+=h.bk;o.ch+=h.ch;o.bp[h.par][0]+=h.s;o.bp[h.par][1]++;
@@ -206,6 +283,7 @@ function stats(r){
     if(x.big)o.big.push({no:r.start+i,s:h.s,par:h.par,why:x.why});});
   return o;
 }
+let pick=null,ppen=0,pickFor='',sgScope='r',hcp=ls.get('hcp');if(!Number.isFinite(hcp))hcp=14;
 let autoNew=false,cur=null,sel=0,rounds=[],mode='wait',readOnly=false,status='st_loading',pend=null,saving=false,tmr=null,col=null,delArm=false,newOpen=false,copyMsg='',copyTxt='',firstSnap=true;
 const ro=()=>!cur||cur.sample||readOnly||mode==='wait';
 const all=()=>{const m=new Map(rounds.map(r=>[r.id,r]));if(cur&&!cur.sample)m.set(cur.id,cur);return[...m.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated)};
@@ -236,11 +314,16 @@ function knownPars(r){
   const p=preset(r.course);if(p)return presetPars(p,r);
   const same=all().find(x=>x.id!==r.id&&x.course===r.course&&x.n===r.n&&x.start===r.start);return same?same.holes.map(h=>h.par):null;
 }
+function knownLens(r){
+  const p=preset(r.course);if(p&&p.len&&(!r.tee||r.tee.toLowerCase()===p.tee.toLowerCase()))return presetPars({par:p.len},r);
+  const same=all().find(x=>x.id!==r.id&&x.course===r.course&&x.tee===r.tee&&x.n===r.n&&x.start===r.start&&x.holes.some(h=>h.len));return same?same.holes.map(h=>h.len):null;
+}
+function setLens(r,lens){let ch=false;r.holes.forEach((h,i)=>{if(!h.sh.length&&!h.hl&&h.len!==(lens[i]||0)){h.len=lens[i]||0;ch=true}});return ch}
 function setPars(r,pars){let ch=false;r.holes.forEach((h,i)=>{if(h.par!==pars[i]){h.par=pars[i];ch=true}});return ch}
 async function create(n,start){
   if(pend)await flush();const prev=all().find(r=>r.type==='p');const id='r'+today().replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,7);
-  cur=norm({id,date:today(),course:prev?prev.course:PRESETS[0].course,tee:prev?prev.tee:PRESETS[0].tee,type:'p',n,start,holes:[]});
-  const k=knownPars(cur);if(k)setPars(cur,k);
+  cur=norm({id,date:today(),course:prev?prev.course:PRESETS[0].course,tee:prev?prev.tee:PRESETS[0].tee,type:'p',mode:'shot',n,start,holes:[]});
+  const k=knownPars(cur);if(k)setPars(cur,k);const kl=knownLens(cur);if(kl)setLens(cur,kl);
   sel=0;newOpen=false;delArm=false;copyTxt='';touch();window.scrollTo({top:0,behavior:'smooth'});
 }
 async function del(){
@@ -256,6 +339,11 @@ function copyText(){
   L1.push(`${t('fwHit')} ${s.fw}/${s.fwa} · ${t('girHit')} ${s.gir}/${s.gira} · ${t('ud')} ${s.ud}/${s.uda}`);
   L1.push(`${t('pens')} ${s.pen} · ${t('bks')} ${s.bk} · ${t('chs')} ${s.ch} · ${t('bigs')} ${s.big.length}`);
   L1.push(r.holes.map((h,i)=>h.s?`${r.start+i}:${h.s}/${h.par}${h.p!==null?' p'+h.p:''}${h.pen?' pen'+h.pen:''}${h.bk?' bk'+h.bk:''}${h.ch?' ch'+h.ch:''}${h.tee?' '+h.tee:''}`:'').filter(Boolean).join(' | '));
+  const sh=r.holes.map((h,i)=>shotHole(h)&&(h.sh.length||h.hl)?`${r.start+i}: ${posOf(h).map(q=>(q.pn?`(+${q.pn}) `:'')+q.l+(q.l==='G'?q.d:Math.round(q.d))).join(' ')}${h.hl?` ✓${h.xp?' +'+h.xp:''}`:''}`:'').filter(Boolean);
+  if(sh.length)L1.push(sh.join(' | '));
+  const a=sgAgg([r]);if(a.holes){const k=18/a.holes;
+    L1.push(`${t('sgTitle')} · ${t('sgThis',a.holes)} · /18 · ${t('sgTour')}: `+CATS.map(c=>`${t('c_'+c)} ${f1(a.c[c].sg*k)}`).join(' · '));
+    L1.push(`${t('sgVs',hcp)}: `+CATS.map(c=>`${t('c_'+c)} ${f1((a.c[c].sg-typ(c,hcp)*a.c[c].n)*k)}`).join(' · '))}
   s.big.forEach(b=>L1.push(`${t('holeN',b.no)} ${t('cnt',b.s,b.par)} ${b.why.map(w=>t(w)).join(' + ')}`));
   if(r.notes)L1.push(`${t('notes')}: ${r.notes}`);
   return L1.join('\n');
@@ -278,13 +366,45 @@ function entry(){
   const tee=h.par>=4?`<div class="seg">${[['F','fw'],['L','left'],['R','right'],['X','trouble']].map(([v,k])=>`<button${dis} class="${h.tee===v?'on':''}" data-act="tee" data-v="${v}">${t(k)}</button>`).join('')}</div>`:`<p class="note">${t('par3')}</p>`;
   const tags=x?[x.gir?`<span>${t('gir')}</span>`:'',x.ud?`<span>${t('ud')}</span>`:'',x.three?`<span class="warn">${t('three')}</span>`:'',x.big?`<span class="bad">${t('big')}</span>`:''].join(''):'';
   return`${cur.sample?`<p class="smp">${t('sampleNote')}</p>`:''}${ARCH?`<p class="smp">${t('archNote')}</p>`:''}<div class="eh"><h2>${t('hole',r.start+sel)}</h2><div class="seg"><span class="note" style="margin:0 4px 0 0;align-self:center">${t('par')}</span>${[3,4,5].map(v=>`<button${dis} class="${h.par===v?'on':''}" data-act="par" data-v="${v}">${v}</button>`).join('')}</div></div>
-<div class="lb">${t('strokes')}</div><div class="nums">${nums}</div>
+${r.mode==='shot'?shotUI(h):`<div class="lb">${t('strokes')}</div><div class="nums">${nums}</div>
 <div class="lb">${t('putts')}</div><div class="nums">${pts}</div>
-<div class="steps">${step('pen')}${step('bk')}${step('ch')}</div>
+<div class="steps">${step('pen')}${step('bk')}${step('ch')}</div>`}
 <div class="lb">${t('teeShot')}</div>${tee}
 <div class="tags">${tags}</div>
 <div class="nav"><button data-act="prev"${sel===0?' disabled':''}>${t('prev')}</button><button class="go" data-act="next"${sel===r.n-1?' disabled':''}>${t('next')}</button></div>
 ${ro()?'':`<button class="lnk" data-act="clear">${t('clear')}</button>`}`;
+}
+function shotUI(h){
+  const key=cur.id+':'+sel;if(pickFor!==key){pickFor=key;pick=null;ppen=0}
+  const P=posOf(h),g=holeSG(h),edit=!ro(),cls=v=>v<-0.005?'neg':v>0.005?'pos':'';
+  const em=i=>{const x=g&&g[i];return x?`<em class="${cls(x.sg)}">${f2(x.sg)}</em>`:''};
+  const rows=P.map((q,i)=>i===0?`<div class="shr"><b>1</b><span>${t('lieT')}</span><label>${t('len')} <input id="fLen" inputmode="numeric" pattern="[0-9]*" value="${h.len||''}"${edit?'':' disabled'}> m</label>${em(0)}</div>`
+    :`<div class="shr"><b>${i+1}</b><span>${q.pn?`<span class="pn">${esc(t('penN',q.pn))}</span>`:''}${t('lie'+q.l)} · ${fd(q)}</span>${em(i)}</div>`).join('');
+  const tot=g?g.reduce((a,x)=>a+x.sg,0):null;
+  const done=h.hl?`<div class="shr done"><b>✓</b><span>${h.xp?`<span class="pn">${esc(t('penN',h.xp))}</span>`:''}${t('holedIn',h.s)}</span>${tot!==null?`<em class="${cls(tot)}">${f2(tot)}</em>`:''}</div>`:'';
+  let ctl='';
+  if(edit&&!h.hl){
+    const chips=pick==='G'?[0.5,1,1.5,2,3,4,5,7,10,15]:[3,5,10,15,20,30,50,75,100,150];
+    ctl=`<div class="lb">${t('from',P.length+1)}</div><div class="seg lies">${['F','R','S','X','G','T'].map(v=>`<button class="${pick===v?'on':''}" data-act="lie" data-v="${v}">${t('lie'+v)}</button>`).join('')}</div>
+${pick?`<div class="dist"><input id="fDist" inputmode="decimal" placeholder="${esc(t('distPh'))}" aria-label="${esc(t('distPh'))}"><button class="btn go" data-act="addd">${t('add')}</button></div><div class="nums">${chips.map(v=>`<button data-act="addc" data-v="${v}">${v}</button>`).join('')}</div>`:''}
+<div class="shctl"><button class="pen${ppen?' on':''}" data-act="pen1">${t('penBtn')}${ppen?' · '+ppen:''}</button><button class="hol" data-act="holed">${t('holed')}</button><button data-act="undo"${h.sh.length?'':' disabled'}>${t('undo')}</button></div>
+<p class="note">${t('distHint')}</p>`;
+  }else if(edit)ctl=`<div class="shctl"><button data-act="undo">${t('undo')}</button></div>`;
+  return`<div class="lb">${t('shot')}</div><div class="shl">${rows}${done}</div>${!h.len&&(h.hl||h.sh.length)?`<p class="note">${t('needLen')}</p>`:''}${ctl}`;
+}
+function sgBlock(){
+  const mine=all().filter(r=>!r.sample),aR=sgAgg([cur]),aA=sgAgg(mine);
+  if(!aA.holes&&cur.mode!=='shot')return'';
+  const a=sgScope==='a'?aA:aR,head=`<div class="sgx"><h3>${t('sgTitle')}</h3><div class="seg"><button class="${sgScope==='r'?'on':''}" data-act="sgs" data-v="r">${t('sgThis',aR.holes)}</button><button class="${sgScope==='a'?'on':''}" data-act="sgs" data-v="a">${t('sgAll',aA.holes)}</button></div>`;
+  if(!a.holes)return head+`<p class="note">${t('sgNone')}</p></div>`;
+  const k=18/a.holes,vs=c=>(a.c[c].sg-typ(c,hcp)*a.c[c].n)*k;
+  let leak=null;CATS.forEach(c=>{if(a.c[c].n&&vs(c)<-0.05&&(!leak||vs(c)<vs(leak)))leak=c});
+  const row=c=>`<tr class="${c===leak?'leak':''}"><td>${t('c_'+c)}<span class="note">${t(c==='putt'?'sgNp':'sgN',a.c[c].n)}</span></td><td class="n">${f1(a.c[c].sg*k)}</td><td class="n">${a.c[c].n?f1(vs(c)):'–'}</td></tr>`;
+  const tot=CATS.reduce((x,c)=>x+a.c[c].sg,0)*k,totv=CATS.reduce((x,c)=>x+vs(c),0);
+  return head+`<table class="sgt"><thead><tr><th></th><th class="n">${t('sgTour')}</th><th class="n">${t('sgVs',hcp)}</th></tr></thead><tbody>${CATS.map(row).join('')}<tr class="tot"><td>${t('c_tot')}</td><td class="n">${f1(tot)}</td><td class="n">${f1(totv)}</td></tr></tbody></table>
+<p class="sgl${leak?' bad':''}">${leak?esc(t('leak',t('c_'+leak),Math.abs(vs(leak)).toFixed(1),hcp)):esc(t('noLeak',hcp))}</p>
+<div class="hcp"><span>${t('hcpL')}</span><button data-act="hcp" data-d="-1" aria-label="-">−</button><b>${hcp}</b><button data-act="hcp" data-d="1" aria-label="+">+</button></div>
+${a.holes<36?`<p class="note">${t('sgSmall',a.holes)}</p>`:''}<p class="note">${t('sgHow')}</p></div>`;
 }
 function statsPane(){
   const s=stats(cur),avg=k=>s.bp[k][1]?(s.bp[k][0]/s.bp[k][1]).toFixed(1):'–';
@@ -292,6 +412,7 @@ function statsPane(){
   const big=s.big.length?`<ul class="bl">${s.big.map(b=>`<li><b>${esc(t('holeN',b.no))}</b> ${esc(t('cnt',b.s,b.par))} ${b.why.map(w=>`<span>${t(w)}</span>`).join('')}</li>`).join('')}</ul>`:`<p class="note">${s.n?t('noBig'):''}</p>`;
   return`<h2>${t('stats')}</h2><div class="big2"><b>${s.n?s.s:'–'}</b><span>${s.n?sgn(s.s-s.par):''}</span><em>${t('played',s.n)}</em></div>
 <div class="sg">${box(s.big.length,'bigs',s.big.length>0)}${box(s.pn?`${s.p} · ${(s.p/s.pn).toFixed(1)}`:'–','puttsPer')}${box(s.three,'three',s.three>0)}${box(s.one,'oneP')}${box(`${s.fw}/${s.fwa}`,'fwHit')}${box(`${s.gir}/${s.gira}`,'girHit')}${box(`${s.ud}/${s.uda}`,'udHit')}${box(s.pen,'pens',s.pen>0)}${box(s.bk,'bks')}${box(s.ch,'chs')}${box(`${avg(3)} · ${avg(4)} · ${avg(5)}`,'parAvg')}</div>
+${sgBlock()}
 <h3>${t('bigWhere')}</h3>${big}
 <h3>${t('notes')}</h3><textarea id="fNotes" placeholder="${esc(t('notesPh'))}"${ro()?' disabled':''}>${esc(cur.notes)}</textarea>
 <div class="copyrow"><button class="btn go" data-act="copy">${t('copy')}</button><span class="note">${esc(copyMsg)}</span>${ro()||cur.sample?'':`<button class="lnk" data-act="del">${t(delArm?'delConfirm':'del')}</button>`}</div>
@@ -301,6 +422,7 @@ function hist(){
   const list=all(),rows=(list.length?list:[cur]).map(r=>{const s=stats(r);return`<tr data-act="open" data-id="${esc(r.id)}" class="${r.id===cur.id?'cur':''}"><td>${esc(r.date)}${r.sample?` <span class="chip">${t('sample')}</span>`:''}</td><td>${esc(r.course||'–')} <span class="note">${esc(r.tee)}</span></td><td><span class="chip${r.type==='t'?' t':''}">${t(r.type==='t'?'tour':'prac')}</span> ${r.n}</td><td class="n">${s.n?`${s.s} (${sgn(s.s-s.par)})`:'–'}</td><td class="n">${s.pn?(s.p/s.pn).toFixed(1):'–'}</td><td class="n">${s.ud}/${s.uda}</td><td class="n">${s.big.length}</td></tr>`}).join('');
   return`<thead><tr><th>${t('colDate')}</th><th>${t('colCourse')}</th><th>${t('colType')}</th><th class="n">${t('colScore')}</th><th class="n">${t('colPutt')}</th><th class="n">${t('colUd')}</th><th class="n">${t('colBig')}</th></tr></thead><tbody>${rows}</tbody>`;
 }
+const typing=()=>{const a=document.activeElement;return!!a&&(a.id==='fLen'||a.id==='fDist')};
 function render(){
   document.documentElement.lang=lang==='zh'?'zh':lang;document.title=t('title');
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});
@@ -317,15 +439,17 @@ function render(){
   [fD,fC,fT].forEach(f=>{f.disabled=ro()});
   if(document.activeElement!==fD)fD.value=cur.date;if(document.activeElement!==fC)fC.value=cur.course;if(document.activeElement!==fT)fT.value=cur.tee;
   fC.placeholder=t('coursePh');fT.placeholder=t('teePh');
+  $('#modeSeg').innerHTML=[['shot','shot'],['simple','simple']].map(([v,k])=>`<button${ro()?' disabled':''} class="${cur.mode===v?'on':''}" data-act="mode" data-v="${v}">${t(k)}</button>`).join('');
   $('#typeSeg').innerHTML=[['p','prac'],['t','tour']].map(([v,k])=>`<button${ro()?' disabled':''} class="${cur.type===v?'on':''}" data-act="type" data-v="${v}">${t(k)}</button>`).join('');
   $('#courses').innerHTML=[...new Set(PRESETS.map(p=>p.course).concat(all().map(r=>r.course).filter(Boolean)))].map(c=>`<option value="${esc(c)}">`).join('');
   $('#rib').innerHTML=rib();
   const notesFocus=document.activeElement&&document.activeElement.id==='fNotes';
-  $('#entry').innerHTML=entry();if(!notesFocus)$('#stats').innerHTML=statsPane();
+  if(!typing())$('#entry').innerHTML=entry();if(!notesFocus)$('#stats').innerHTML=statsPane();
   $('#hist').innerHTML=hist();
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
+  const dv=$('#fDist')?$('#fDist').value:'';if(typing())document.activeElement.blur();
   if(a==='lang'){lang=v;ls.set('lang',v);render();return}
   if(a==='hole'){sel=+b.dataset.i;render();return}
   if(a==='prev'){if(sel>0)sel--;render();return}
@@ -334,35 +458,55 @@ document.addEventListener('click',async e=>{
   if(a==='new'){newOpen=!newOpen;render();return}
   if(a==='cancel'){newOpen=false;render();return}
   if(a==='mk'){create(+b.dataset.n,+b.dataset.st);return}
+  if(a==='hcp'){hcp=Math.max(0,Math.min(30,hcp+(+b.dataset.d)));ls.set('hcp',hcp);render();return}
+  if(a==='sgs'){sgScope=v==='a'?'a':'r';render();return}
   if(a==='copy'){copyTxt='';const txt=copyText();try{await navigator.clipboard.writeText(txt);copyMsg=t('copied')}catch(err){copyMsg=t('copyFail');copyTxt=txt}render();return}
   if(ro())return;
   const h=cur.holes[sel];
   if(a==='del'){del();return}
-  if(a==='par')h.par=+v;
+  if(a==='lie'){if(v==='T'&&h.len){addPos(h,'T',h.len);return}pick=pick===v?null:v;render();if(pick&&pick!=='G'){const f=$('#fDist');if(f)f.focus()}return}
+  if(a==='addc'){if(pick)addPos(h,pick,+v);return}
+  if(a==='addd'){const d=num(dv,800);if(!d||!pick){const f=$('#fDist');if(f)f.focus();return}addPos(h,pick,d);return}
+  if(a==='pen1'){ppen=(ppen+1)%4;render();return}
+  if(a==='holed'){h.hl=true;h.xp=ppen;ppen=0;pick=null;derive(h)}
+  else if(a==='undo'){if(h.hl){h.hl=false;h.xp=0}else h.sh.pop();pick=null;ppen=0;derive(h)}
+  else if(a==='mode')cur.mode=v==='shot'?'shot':'simple';
+  else if(a==='par'){h.par=+v;derive(h)}
   else if(a==='s')h.s=+v;
   else if(a==='p')h.p=+v;
   else if(a==='st')h[b.dataset.k]=Math.max(0,Math.min(20,h[b.dataset.k]+(+b.dataset.d)));
   else if(a==='tee')h.tee=h.tee===v?'':v;
   else if(a==='type')cur.type=v;
-  else if(a==='clear')cur.holes[sel]={par:h.par,s:0,p:null,pen:0,bk:0,ch:0,tee:''};
+  else if(a==='clear'){cur.holes[sel]={par:h.par,s:0,p:null,pen:0,bk:0,ch:0,tee:'',len:h.len,sh:[],hl:false,xp:0};pick=null;ppen=0}
   else return;
   delArm=false;touch();
+});
+function addPos(h,l,d){h.sh.push({l,d:num(d,800),pn:ppen});ppen=0;pick=null;derive(h);delArm=false;touch()}
+document.addEventListener('keydown',e=>{
+  const id=e.target.id;if(e.key!=='Enter'||ro()||(id!=='fDist'&&id!=='fLen'))return;
+  e.preventDefault();const v=e.target.value;e.target.blur();
+  if(id==='fDist'&&pick&&num(v,800))addPos(cur.holes[sel],pick,v);else render();
 });
 document.addEventListener('input',e=>{
   if(ro())return;const id=e.target.id;
   if(id==='fDate'&&/^\d{4}-\d\d-\d\d$/.test(e.target.value))cur.date=e.target.value;
   else if(id==='fCourse'){
     cur.course=e.target.value.slice(0,60);
-    const p=preset(cur.course);if(p&&!cur.holes.some(h=>h.s)){setPars(cur,presetPars(p,cur));if(!cur.tee)cur.tee=p.tee}
+    const p=preset(cur.course);if(p&&!cur.holes.some(h=>h.s)){setPars(cur,presetPars(p,cur));if(!cur.tee)cur.tee=p.tee;const kl=knownLens(cur);if(kl)setLens(cur,kl)}
   }
   else if(id==='fTee')cur.tee=e.target.value.slice(0,20);
+  else if(id==='fLen'){const h=cur.holes[sel];h.len=Math.round(num(e.target.value,800));derive(h)}
   else if(id==='fNotes')cur.notes=e.target.value.slice(0,500);
   else return;
   touch();
 });
 document.addEventListener('change',e=>{
-  if(ro()||e.target.id!=='fCourse')return;
-  if(cur.holes.some(h=>h.s))return;
+  if(ro())return;
+  if(e.target.id==='fLen'){setTimeout(()=>{if(!typing())render()},350);return}
+  if(e.target.id!=='fCourse')return;
+  if(cur.holes.some(h=>h.s||h.sh.length))return;
+  // lengths: the course's own, or none (a preset's lengths are not this course's)
+  const kl=knownLens(cur);if(kl?setLens(cur,kl):setLens(cur,cur.holes.map(()=>0)))touch();
   // another course whose pars we do not know: drop the pars a preset filled in, so they are not mistaken for this course's
   const k=knownPars(cur)||(PRESETS.some(p=>presetPars(p,cur).every((v,i)=>v===cur.holes[i].par))?cur.holes.map(()=>4):null);
   if(k&&setPars(cur,k))touch();
