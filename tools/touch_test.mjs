@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const URL_ = process.argv[2] || 'https://kaguravicky-web.github.io/zhidan-golf/?v=i';
+const URL_ = process.argv[2] || 'https://kaguravicky-web.github.io/zhidan-golf/?v=j';
 const PORT = 9333;
 const prof = mkdtempSync(join(process.argv[3] || '/tmp', 'prof-'));
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -43,7 +43,7 @@ try {
   await load(URL_);
   await ev(`localStorage.clear()`); await load(URL_);
   const ver = await ev(`document.querySelector('.ver')?.textContent`);
-  ok('latest version loaded', /2026-12-18 i/.test(ver || ''), ver);
+  ok('latest version loaded', /2026-12-19 j/.test(ver || ''), ver);
   ok('touch device', await ev(`navigator.maxTouchPoints>0 && matchMedia('(pointer:coarse)').matches`));
   ok('empty start shows the holes picker', await ev(`!!document.querySelector('[data-act=mk][data-n="18"]')`));
 
@@ -153,6 +153,9 @@ try {
   await retype('#fCourse', 'kranji sanctuary'); await tap('#entry h2');
   const kr = { len: await ev(`document.querySelector('#fLen').value`), pars: await pars() };
   ok('typing Kranji Sanctuary fills its pars and red lengths', kr.len === '243' && kr.pars === '434435445=36 544434435=36', kr);
+  await retype('#fCourse', 'mandai'); await tap('#entry h2');
+  const md = { len: await ev(`document.querySelector('#fLen').value`), pars: await pars() };
+  ok('typing Mandai fills its 9-hole pars twice and red lengths', md.len === '80' && md.pars === '343343333=29 343343333=29', md);
   await retype('#fCourse', 'Laguna Masters'); await tap('#entry h2');
   ok('back to Laguna: 293 m again', (await ev(`document.querySelector('#fLen').value`)) === '293');
 

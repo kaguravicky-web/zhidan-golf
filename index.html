@@ -181,7 +181,7 @@ tr.cur{background:var(--green2)}
 <section class="hist wrap">
   <div class="hh"><h2 data-t="rounds"></h2><span class="seg"><a class="lnk" id="arch" hidden href="?archive" data-t="archLink" style="display:inline-flex;align-items:center"></a><a class="lnk" id="paper" hidden href="print.html" data-t="paper" style="display:inline-flex;align-items:center"></a></span></div>
   <div class="scroll"><table class="stack" id="hist"></table></div>
-  <p class="ver">Version 2026-12-18 i</p>
+  <p class="ver">Version 2026-12-19 j</p>
 </section>
 <script>
 {
@@ -210,10 +210,13 @@ function sample(){
 }
 // Courses with known pars, filled in automatically. Laguna Masters: from the printed club card (one par row for every tee; 36 + 36 = 72).
 // Hole lengths are the red tees, in metres (Laguna from the card's yards; Kranji Sanctuary from nsrcc.com.sg).
+// Mandai Executive: a 9-hole course, par 29, card photo 2026-12-19; the card gives no unit, most course sites say yards.
+// 18 holes there = the 9 played twice, so pars and lengths repeat.
 const PRESETS=[{course:'Laguna Masters',tee:'Red',re:/laguna.*master/i,par:[4,5,4,4,3,4,5,3,4,4,5,3,4,4,5,4,3,4],len:[320,468,262,313,122,307,503,112,299,336,448,117,299,353,435,347,113,334].map(y=>Math.round(y*0.9144))},
- {course:'Kranji Sanctuary',tee:'Red',re:/sanctuary|kranji(?!.*mangrove)/i,par:[4,3,4,4,3,5,4,4,5,5,4,4,4,3,4,4,3,5],len:[243,97,328,207,72,409,321,298,468,453,311,220,270,101,330,361,137,420]}];
+ {course:'Kranji Sanctuary',tee:'Red',re:/sanctuary|kranji(?!.*mangrove)/i,par:[4,3,4,4,3,5,4,4,5,5,4,4,4,3,4,4,3,5],len:[243,97,328,207,72,409,321,298,468,453,311,220,270,101,330,361,137,420]},
+ {course:'Mandai',tee:'Red',re:/mandai/i,par:[3,4,3,3,4,3,3,3,3],len:[88,215,90,95,232,69,115,77,98].map(y=>Math.round(y*0.9144))}];
 const preset=c=>PRESETS.find(p=>p.re.test(c));
-const presetPars=(p,r)=>p.par.slice(r.start-1,r.start-1+r.n);
+const presetPars=(p,r)=>Array.from({length:r.n},(_,i)=>p.par[(r.start-1+i)%p.par.length]);
 // Archived rounds: shown only on ?archive, never on the main card. The AJM rounds have hole scores only; Warren has our notes too.
 const ARCH=/[?&]archive(=|&|$)/.test(location.search);
 const TPS=[5,4,3,4,4,5,4,3,4,5,4,3,4,4,4,4,3,4];
